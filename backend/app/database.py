@@ -1,45 +1,63 @@
-"""SQLAlchemy engine and session factory."""
+"""MongoDB Atlas async connection and lifecycle helpers via Motor."""
 
-from sqlalchemy import create_engine, inspect, text
-from sqlalchemy.orm import sessionmaker
+from typing import Optional
+from fastapi import HTTPException, status
+from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
+from pymongo import ASCENDING, DESCENDING
+
 from app.config import settings
-from app.models.exam import Base
 
-# If URL has aiosqlite, convert to standard sqlite
-db_url = settings.DATABASE_URL.replace("+aiosqlite", "")
-
-connect_args = {}
-if "sqlite" in db_url:
-    connect_args["check_same_thread"] = False
-
-engine = create_engine(
-    db_url,
-    echo=False,
-    connect_args=connect_args,
-)
-
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine,
-)
+_client: Optional[AsyncIOMotorClient] = None
+_db: Optional[AsyncIOMotorDatabase] = None
 
 
-def init_db():
-    """Create tables and apply lightweight additive column migrations for SQLite."""
-    Base.metadata.create_all(bind=engine)
-    inspector = inspect(engine)
-    if "attempt_answers" in inspector.get_table_names():
-        columns = {col["name"] for col in inspector.get_columns("attempt_answers")}
-        if "option_map" not in columns:
-            with engine.begin() as conn:
-                conn.execute(text("ALTER TABLE attempt_answers ADD COLUMN option_map JSON"))
+async def init_indexes(db: AsyncIOMotorDatabase) -> None:
+    """Create required MongoDB indexes on application startup."""
+    await db["users"].create_index([("email", ASCENDING)], unique=True)
+    await db["exams"].create_index([("user_id", ASCENDING), ("created_at", DESCENDING)])
+    await db["attempts"].create_index(
+        [("user_id", ASCENDING), ("status", ASCENDING), ("submitted_at", DESCENDING)]
+    )
+    await db["attempts"].create_index([("user_id", ASCENDING), ("exam_id", ASCENDING)])
 
 
-def get_db():
-    """FastAPI dependency that yields a database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+async def connect_to_mongo() -> None:
+    """Establish MongoDB Atlas connection and verify health."""
+    global _client, _db
+    if not settings.MONGODB_URI.strip():
+        print(
+            "⚠️  MONGODB_URI is not set in backend/.env. "
+            "Configure MONGODB_URI to enable database operations.",
+            flush=True,
+        )
+        _client = None
+        _db = None
+        return
+
+    _client = AsyncIOMotorClient(
+        settings.MONGODB_URI.strip(),
+        tz_aware=True,
+        serverSelectionTimeoutMS=8000,
+    )
+    _db = _client[settings.MONGODB_DB_NAME]
+    await _db.command("ping")
+    await init_indexes(_db)
+
+
+async def close_mongo_connection() -> None:
+    """Close MongoDB client gracefully."""
+    global _client, _db
+    if _client is not None:
+        _client.close()
+    _client = None
+    _db = None
+
+
+def get_database() -> AsyncIOMotorDatabase:
+    """FastAPI dependency returning active Motor database handle."""
+    if _db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable. Configure MONGODB_URI in backend/.env and restart.",
+        )
+    return _db

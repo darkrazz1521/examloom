@@ -27,21 +27,21 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isDisabled = Boolean(disabled || isLoading);
 
     const baseStyles =
-      'inline-flex items-center justify-center font-semibold rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#F4A9C7] disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer';
+      'inline-flex items-center justify-center font-semibold rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FDBA74] disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer';
 
     const variants = {
       primary:
-        'bg-[#C24178] text-white hover:bg-[#A83264] shadow-[0_6px_20px_rgba(194,65,120,0.22)] hover:shadow-[0_8px_24px_rgba(194,65,120,0.28)]',
+        'bg-linear-to-r from-[#FF7A18] to-[#F95A00] text-white hover:from-[#FF6B00] hover:to-[#EA580C] shadow-[0_8px_22px_rgba(249,115,22,0.26)] hover:shadow-[0_10px_26px_rgba(249,115,22,0.34)]',
       secondary:
-        'bg-[#FCEBF2]/90 text-[#A83264] hover:bg-[#F9DAE7] border border-[#F4A9C7]/60 shadow-xs',
+        'bg-[#FFF1E6] text-[#EA580C] hover:bg-[#FFE3CC] border border-[#FDBA74]/70 shadow-xs',
       outline:
-        'bg-white/75 backdrop-blur-md border border-rose-200/70 text-[#1F1722] hover:bg-white/95 hover:border-rose-300 shadow-[0_2px_10px_rgba(157,60,99,0.05)]',
+        'bg-white border border-[#F3E6DC] text-[#1C1917] hover:bg-[#FFFBF7] hover:border-[#FDBA74] shadow-[0_2px_10px_rgba(28,25,23,0.04)]',
       danger:
-        'bg-[#DC2658] text-white hover:bg-[#BE1E4A] shadow-[0_6px_18px_rgba(220,38,88,0.22)]',
+        'bg-[#E11D48] text-white hover:bg-[#BE123C] shadow-[0_6px_18px_rgba(225,29,72,0.22)]',
       success:
-        'bg-[#0F9D6B] text-white hover:bg-[#0B8258] shadow-[0_6px_18px_rgba(15,157,107,0.22)]',
+        'bg-[#16A34A] text-white hover:bg-[#15803D] shadow-[0_6px_18px_rgba(22,163,74,0.22)]',
       ghost:
-        'bg-transparent text-[#524455] hover:text-[#1F1722] hover:bg-rose-100/50',
+        'bg-transparent text-[#57534E] hover:text-[#1C1917] hover:bg-[#FFF1E6]/80',
     };
 
     const sizes = {

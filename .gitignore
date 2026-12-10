@@ -21,10 +21,15 @@ env/
 # Environment files
 .env
 .env.*
+backend/.env
+frontend/.env
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # Node & Frontend build outputs
 node_modules/
+dist/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/

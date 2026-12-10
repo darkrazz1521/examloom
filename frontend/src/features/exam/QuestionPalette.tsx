@@ -43,15 +43,15 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
   return (
     <div className="w-full h-full glass-panel rounded-3xl flex flex-col overflow-hidden">
       {/* Palette Header & Stats */}
-      <div className="p-4 border-b border-rose-200/45 bg-white/45">
-        <h3 className="font-bold text-sm text-[#1F1722] mb-2.5">
+      <div className="p-4 border-b border-[#F3E6DC] bg-[#FFFBF7]">
+        <h3 className="font-bold text-sm text-[#1C1917] mb-2.5">
           Question Navigator
         </h3>
 
         {/* Legend */}
-        <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-[#524455]">
+        <div className="grid grid-cols-3 gap-2 text-[11px] font-medium text-[#57534E]">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-[#0F9D6B] shrink-0" />
+            <span className="w-3 h-3 rounded-sm bg-[#16A34A] shrink-0" />
             <span className="tabular-nums">Answered ({answeredCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -59,13 +59,13 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
             <span className="tabular-nums">Flagged ({flaggedCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-sm bg-white border border-rose-200 shrink-0" />
+            <span className="w-3 h-3 rounded-sm bg-white border border-[#F3E6DC] shrink-0" />
             <span className="tabular-nums">Unvisited ({unansweredCount})</span>
           </div>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-1 mt-3 pt-2.5 border-t border-rose-200/40">
+        <div className="flex flex-wrap items-center gap-1 mt-3 pt-2.5 border-t border-[#F3E6DC]">
           {(['all', 'answered', 'flagged', 'unanswered'] as FilterType[]).map(
             (tab) => {
               const isSelected = filter === tab;
@@ -76,15 +76,15 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
                   onClick={() => setFilter(tab)}
                   className={`relative px-2.5 py-1.5 min-h-9 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer z-10 ${
                     isSelected
-                      ? 'text-[#A83264]'
-                      : 'text-[#524455] hover:text-[#1F1722] hover:bg-white/60'
+                      ? 'text-[#EA580C]'
+                      : 'text-[#57534E] hover:text-[#1C1917] hover:bg-white'
                   }`}
                 >
                   {isSelected && (
                     <motion.span
                       layoutId="palette-filter-pill"
                       transition={panelSpring}
-                      className="absolute inset-0 rounded-xl bg-[#FCEBF2] border border-[#F4A9C7]/70 -z-10"
+                      className="absolute inset-0 rounded-xl bg-[#FFF1E6] border border-[#FDBA74]/70 -z-10"
                     />
                   )}
                   {tab}
@@ -106,10 +106,10 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
             const isCurrent = currentIndex === idx;
 
             let bgColor =
-              'bg-white/80 border border-rose-200/70 text-[#524455] hover:bg-white hover:border-[#F4A9C7]';
+              'bg-white border border-[#F3E6DC] text-[#57534E] hover:bg-[#FFFBF7] hover:border-[#FDBA74]';
             if (isAnswered) {
               bgColor =
-                'bg-[#0F9D6B] border border-[#0F9D6B] text-white shadow-[0_3px_10px_rgba(15,157,107,0.22)]';
+                'bg-[#16A34A] border border-[#16A34A] text-white shadow-[0_3px_10px_rgba(22,163,74,0.22)]';
             }
             if (isFlagged) {
               bgColor =
@@ -129,7 +129,7 @@ export const QuestionPalette: React.FC<QuestionPaletteProps> = ({
                   <motion.span
                     layoutId="palette-active-ring"
                     transition={panelSpring}
-                    className="absolute -inset-1 rounded-2xl ring-2 ring-[#C24178] pointer-events-none"
+                    className="absolute -inset-1 rounded-2xl ring-2 ring-[#FF6B00] pointer-events-none"
                   />
                 )}
                 {q.q_index}

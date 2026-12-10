@@ -21,24 +21,24 @@ interface ExamConfigPanelProps {
   exam: Exam;
 }
 
-interface GlassToggleProps {
+interface SwitchToggleProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
 }
 
-const GlassToggle: React.FC<GlassToggleProps> = ({ checked, onChange, label }) => (
+const SwitchToggle: React.FC<SwitchToggleProps> = ({ checked, onChange, label }) => (
   <button
     type="button"
     role="switch"
     aria-checked={checked}
     onClick={() => onChange(!checked)}
-    className="w-full flex items-center justify-between gap-3 p-3 min-h-11 rounded-2xl bg-white/65 hover:bg-white/90 border border-rose-200/60 transition-colors cursor-pointer text-left"
+    className="w-full flex items-center justify-between gap-3 p-3 min-h-11 rounded-2xl bg-[#FFFBF7] hover:bg-[#FFF1E6]/60 border border-[#F3E6DC] transition-colors cursor-pointer text-left"
   >
-    <span className="text-sm font-medium text-[#1F1722]">{label}</span>
+    <span className="text-sm font-medium text-[#1C1917]">{label}</span>
     <span
       className={`relative w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${
-        checked ? 'bg-[#C24178]' : 'bg-rose-200/80'
+        checked ? 'bg-[#FF6B00]' : 'bg-[#E7DDD5]'
       }`}
     >
       <motion.span
@@ -125,14 +125,14 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
       <Card className="rounded-3xl">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#FCEBF2] border border-[#F4A9C7]/70 flex items-center justify-center text-[#C24178]">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF1E6] border border-[#FDBA74]/70 flex items-center justify-center text-[#FF6B00]">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[#1F1722]">
+              <h2 className="text-lg font-bold text-[#1C1917]">
                 Exam Configuration
               </h2>
-              <p className="text-xs text-[#7E6E82]">
+              <p className="text-xs text-[#78716C]">
                 Configure timing, grading rules, and randomization before starting.
               </p>
             </div>
@@ -141,12 +141,12 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
 
         <CardContent className="space-y-6 pt-6">
           {/* Test Info Pill */}
-          <div className="p-3.5 rounded-2xl bg-[#FCEBF2]/75 border border-[#F4A9C7]/60 flex items-center justify-between gap-3 text-xs sm:text-sm">
+          <div className="p-3.5 rounded-2xl bg-[#FFF1E6] border border-[#FDBA74]/60 flex items-center justify-between gap-3 text-xs sm:text-sm">
             <div className="min-w-0">
-              <span className="font-bold text-[#1F1722] truncate">
+              <span className="font-bold text-[#1C1917] truncate">
                 {exam.title}
               </span>
-              <span className="text-[#524455] ml-2">
+              <span className="text-[#57534E] ml-2">
                 ({exam.total_questions} Questions)
               </span>
             </div>
@@ -163,16 +163,16 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
             onCustomMinutesChange={setCustomMinutes}
           />
 
-          <hr className="border-rose-200/45" />
+          <hr className="border-[#F3E6DC]" />
 
           {/* Marking Rules */}
           <div className="space-y-3">
-            <label className="text-sm font-semibold text-[#1F1722] flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-[#0F9D6B]" />
+            <label className="text-sm font-semibold text-[#1C1917] flex items-center gap-1.5">
+              <CheckCircle className="w-4 h-4 text-[#16A34A]" />
               Marking Scheme &amp; Negative Marking
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#FCEBF2]/75 border border-rose-200/60">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#FFF1E6] border border-[#F3E6DC]">
               {schemes.map((scheme) => {
                 const isSelected = markingScheme === scheme.id;
                 return (
@@ -181,20 +181,20 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
                     type="button"
                     onClick={() => handleSchemeChange(scheme.id)}
                     className={`relative p-3 min-h-11 rounded-xl text-left transition-colors cursor-pointer z-10 ${
-                      isSelected ? 'text-[#1F1722]' : 'text-[#524455] hover:text-[#1F1722]'
+                      isSelected ? 'text-[#1C1917]' : 'text-[#57534E] hover:text-[#1C1917]'
                     }`}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="marking-pill"
                         transition={panelSpring}
-                        className="absolute inset-0 rounded-xl bg-white/95 border border-white shadow-[0_2px_12px_rgba(194,65,120,0.12)] -z-10"
+                        className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_12px_rgba(249,115,22,0.14)] -z-10"
                       />
                     )}
-                    <div className="font-bold text-xs text-[#1F1722]">
+                    <div className="font-bold text-xs text-[#1C1917]">
                       {scheme.title}
                     </div>
-                    <div className="text-[11px] text-[#7E6E82] mt-0.5">
+                    <div className="text-[11px] text-[#78716C] mt-0.5">
                       {scheme.desc}
                     </div>
                   </button>
@@ -210,7 +210,7 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
                 className="flex flex-wrap items-center gap-4 pt-2"
               >
                 <div>
-                  <label className="block text-xs text-[#7E6E82] mb-1">
+                  <label className="block text-xs text-[#78716C] mb-1">
                     Marks per Correct:
                   </label>
                   <input
@@ -218,11 +218,11 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
                     step="0.5"
                     value={marksCorrect}
                     onChange={(e) => setMarksCorrect(parseFloat(e.target.value) || 0)}
-                    className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-rose-200/80 bg-white/85 text-[#1F1722] focus:outline-none focus:ring-2 focus:ring-[#F4A9C7]"
+                    className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-[#F3E6DC] bg-white text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#7E6E82] mb-1">
+                  <label className="block text-xs text-[#78716C] mb-1">
                     Penalty per Wrong:
                   </label>
                   <input
@@ -230,29 +230,29 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
                     step="0.25"
                     value={marksWrong}
                     onChange={(e) => setMarksWrong(parseFloat(e.target.value) || 0)}
-                    className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-rose-200/80 bg-white/85 text-[#1F1722] focus:outline-none focus:ring-2 focus:ring-[#F4A9C7]"
+                    className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-[#F3E6DC] bg-white text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                   />
                 </div>
               </motion.div>
             )}
           </div>
 
-          <hr className="border-rose-200/45" />
+          <hr className="border-[#F3E6DC]" />
 
           {/* Randomization Toggles */}
           <div className="space-y-3">
-            <label className="text-sm font-semibold text-[#1F1722] flex items-center gap-1.5">
-              <Shuffle className="w-4 h-4 text-[#C24178]" />
+            <label className="text-sm font-semibold text-[#1C1917] flex items-center gap-1.5">
+              <Shuffle className="w-4 h-4 text-[#FF6B00]" />
               Randomization Options
             </label>
 
             <div className="space-y-2.5">
-              <GlassToggle
+              <SwitchToggle
                 checked={shuffleQuestions}
                 onChange={setShuffleQuestions}
                 label="Shuffle Question Order"
               />
-              <GlassToggle
+              <SwitchToggle
                 checked={shuffleOptions}
                 onChange={setShuffleOptions}
                 label="Shuffle Options Order (A-D)"
@@ -261,7 +261,7 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
           </div>
 
           {error && (
-            <div className="p-3.5 rounded-xl bg-[#FFF1F4] border border-rose-200 text-[#DC2658] text-xs font-medium flex items-center gap-2">
+            <div className="p-3.5 rounded-xl bg-[#FFE4E6] border border-rose-200 text-[#E11D48] text-xs font-medium flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -272,9 +272,10 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
           <Button
             variant="ghost"
             size="md"
-            onClick={() => navigate('/upload')}
+            onClick={() => navigate('/dashboard')}
+            className="rounded-full"
           >
-            Back to Preview
+            Back to Dashboard
           </Button>
 
           <Button
@@ -282,7 +283,7 @@ export const ExamConfigPanel: React.FC<ExamConfigPanelProps> = ({ exam }) => {
             size="lg"
             onClick={handleStartExam}
             isLoading={isStarting}
-            className="w-full sm:w-auto font-semibold px-8"
+            className="w-full sm:w-auto rounded-full font-semibold px-8"
           >
             <Play className="w-4 h-4 mr-2 fill-current" />
             Start Timed Exam

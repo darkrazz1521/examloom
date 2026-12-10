@@ -42,8 +42,8 @@ export const ReportDashboard: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#C24178] mb-3" />
-        <p className="text-sm text-[#524455] font-medium">
+        <Loader2 className="w-8 h-8 animate-spin text-[#FF6B00] mb-3" />
+        <p className="text-sm text-[#57534E] font-medium">
           Generating post-test diagnostic analytics...
         </p>
       </div>
@@ -53,12 +53,12 @@ export const ReportDashboard: React.FC = () => {
   if (error || !report) {
     return (
       <div className="max-w-md mx-auto my-16 p-8 glass-panel rounded-3xl text-center">
-        <AlertCircle className="w-10 h-10 text-[#DC2658] mx-auto mb-3" />
-        <h2 className="text-lg font-bold text-[#1F1722] mb-2">
+        <AlertCircle className="w-10 h-10 text-[#E11D48] mx-auto mb-3" />
+        <h2 className="text-lg font-bold text-[#1C1917] mb-2">
           Unable to Load Report
         </h2>
-        <p className="text-sm text-[#524455] mb-6">{error || 'Report not found'}</p>
-        <Button variant="primary" onClick={() => navigate('/')}>
+        <p className="text-sm text-[#57534E] mb-6">{error || 'Report not found'}</p>
+        <Button variant="primary" className="rounded-full" onClick={() => navigate('/dashboard')}>
           Return to Dashboard
         </Button>
       </div>
@@ -72,10 +72,10 @@ export const ReportDashboard: React.FC = () => {
         <Button
           variant="outline"
           size="md"
-          onClick={() => navigate('/')}
-          className="gap-2 min-h-10"
+          onClick={() => navigate('/dashboard')}
+          className="gap-2 min-h-10 rounded-full"
         >
-          <Home className="w-4 h-4 text-[#C24178]" />
+          <Home className="w-4 h-4 text-[#FF6B00]" />
           Back to Dashboard
         </Button>
 
@@ -85,7 +85,7 @@ export const ReportDashboard: React.FC = () => {
             variant="primary"
             size="md"
             onClick={() => navigate(`/exams/${report.exam_id}/setup`)}
-            className="gap-2 min-h-10"
+            className="gap-2 min-h-10 rounded-full"
           >
             <RefreshCw className="w-4 h-4" />
             Retake Exam

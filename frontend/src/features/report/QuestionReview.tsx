@@ -48,13 +48,13 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
       id: 'wrong',
       label: `Wrong (${wrongCount})`,
       icon: <XCircle className="w-3.5 h-3.5" />,
-      activeText: 'text-[#DC2658]',
+      activeText: 'text-[#E11D48]',
     },
     {
       id: 'correct',
       label: `Correct (${correctCount})`,
       icon: <CheckCircle2 className="w-3.5 h-3.5" />,
-      activeText: 'text-[#0F9D6B]',
+      activeText: 'text-[#16A34A]',
     },
     {
       id: 'skipped',
@@ -65,19 +65,19 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
 
   return (
     <div className="w-full space-y-6">
-      {/* Review Header & Apple Segmented Filter Pills */}
+      {/* Review Header & Segmented Filter Pills */}
       <div className="glass-panel p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h3 className="font-bold text-base text-[#1F1722]">
+          <h3 className="font-bold text-base text-[#1C1917]">
             Question-by-Question Review
           </h3>
-          <p className="text-xs text-[#7E6E82]">
+          <p className="text-xs text-[#78716C]">
             Compare your selections against verified answer keys
           </p>
         </div>
 
         {/* Sliding layoutId Segmented Control */}
-        <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#FCEBF2]/75 border border-rose-200/60 rounded-2xl">
+        <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#FFF1E6] border border-[#F3E6DC] rounded-2xl">
           {filterTabs.map((tab) => {
             const isSelected = filter === tab.id;
             return (
@@ -87,15 +87,15 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                 onClick={() => setFilter(tab.id)}
                 className={`relative px-3 py-1.5 min-h-9 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer z-10 ${
                   isSelected
-                    ? tab.activeText || 'text-[#A83264]'
-                    : 'text-[#524455] hover:text-[#1F1722]'
+                    ? tab.activeText || 'text-[#EA580C]'
+                    : 'text-[#57534E] hover:text-[#1C1917]'
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="report-filter-pill"
                     transition={panelSpring}
-                    className="absolute inset-0 rounded-xl bg-white/95 border border-white shadow-[0_2px_10px_rgba(194,65,120,0.12)] -z-10"
+                    className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
                   />
                 )}
                 {tab.icon}
@@ -108,19 +108,19 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
 
       {/* Mini-Map for Instant Jump */}
       <div className="glass-panel p-4 rounded-2xl">
-        <span className="text-xs font-semibold text-[#7E6E82] block mb-2.5">
+        <span className="text-xs font-semibold text-[#78716C] block mb-2.5">
           Jump to Question:
         </span>
         <div className="flex flex-wrap gap-2">
           {questions.map((q) => {
             let pillBg =
-              'bg-white/85 border border-rose-200/70 text-[#524455] hover:border-[#F4A9C7]';
+              'bg-white border border-[#F3E6DC] text-[#57534E] hover:border-[#FDBA74]';
             if (q.verdict === 'CORRECT')
-              pillBg = 'bg-[#0F9D6B] text-white shadow-[0_2px_8px_rgba(15,157,107,0.22)]';
+              pillBg = 'bg-[#16A34A] text-white shadow-[0_2px_8px_rgba(22,163,74,0.22)]';
             else if (q.verdict === 'WRONG')
-              pillBg = 'bg-[#DC2658] text-white shadow-[0_2px_8px_rgba(220,38,88,0.22)]';
+              pillBg = 'bg-[#E11D48] text-white shadow-[0_2px_8px_rgba(225,29,72,0.22)]';
             else if (q.verdict === 'UNATTEMPTED')
-              pillBg = 'bg-white/85 border border-rose-200/80 text-[#524455]';
+              pillBg = 'bg-[#FFFBF7] border border-[#F3E6DC] text-[#57534E]';
             else if (q.verdict === 'UNGRADED')
               pillBg = 'bg-[#D97706] text-white shadow-[0_2px_8px_rgba(217,119,6,0.22)]';
 
@@ -158,9 +158,9 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                 <Card
                   className={`transition-all ${
                     q.verdict === 'CORRECT'
-                      ? 'border-emerald-200/90'
+                      ? 'border-emerald-200'
                       : q.verdict === 'WRONG'
-                      ? 'border-rose-200/90'
+                      ? 'border-rose-200'
                       : ''
                   }`}
                 >
@@ -168,7 +168,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                     {/* Header Strip with Verdict */}
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="w-8 h-8 rounded-xl bg-[#FCEBF2] text-[#C24178] border border-[#F4A9C7]/60 font-bold text-xs flex items-center justify-center tabular-nums">
+                        <span className="w-8 h-8 rounded-xl bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs flex items-center justify-center tabular-nums">
                           Q{q.q_index}
                         </span>
 
@@ -198,13 +198,13 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                         )}
                       </div>
 
-                      <span className="text-xs font-medium text-[#7E6E82] tabular-nums">
+                      <span className="text-xs font-medium text-[#78716C] tabular-nums">
                         Time spent: {Math.round(q.time_spent_sec)}s
                       </span>
                     </div>
 
                     {/* Question Prompt */}
-                    <h4 className="text-base font-semibold text-[#1F1722] mb-4 leading-relaxed">
+                    <h4 className="text-base font-semibold text-[#1C1917] mb-4 leading-relaxed">
                       {q.prompt_text}
                     </h4>
 
@@ -216,18 +216,18 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                         const text = options[key];
 
                         let optionStyle =
-                          'bg-white/65 border-rose-200/50 text-[#524455]';
+                          'bg-[#FFFBF7] border-[#F3E6DC] text-[#57534E]';
                         let keyBadgeStyle =
-                          'bg-white border border-rose-200/70 text-[#524455]';
+                          'bg-white border border-[#F3E6DC] text-[#57534E]';
 
                         if (isCorrectAnswer) {
                           optionStyle =
-                            'bg-[#ECFDF5]/85 border-[#0F9D6B] text-[#065F46] ring-1 ring-[#0F9D6B]/50 font-semibold';
-                          keyBadgeStyle = 'bg-[#0F9D6B] text-white';
+                            'bg-[#DCFCE7]/85 border-[#16A34A] text-[#14532D] ring-1 ring-[#16A34A]/50 font-semibold';
+                          keyBadgeStyle = 'bg-[#16A34A] text-white';
                         } else if (isUserChoice && !isCorrectAnswer) {
                           optionStyle =
-                            'bg-[#FFF1F4]/90 border-[#DC2658] text-[#9F1239] ring-1 ring-[#DC2658]/40 line-through';
-                          keyBadgeStyle = 'bg-[#DC2658] text-white';
+                            'bg-[#FFE4E6]/90 border-[#E11D48] text-[#881337] ring-1 ring-[#E11D48]/40 line-through';
+                          keyBadgeStyle = 'bg-[#E11D48] text-white';
                         }
 
                         return (
@@ -244,14 +244,14 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                             <span className="flex-1 break-words">{text}</span>
 
                             {isCorrectAnswer && (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F9D6B] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#16A34A] shrink-0">
                                 <CheckCircle2 className="w-4 h-4" />
                                 Correct Answer
                               </span>
                             )}
 
                             {isUserChoice && !isCorrectAnswer && (
-                              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#DC2658] shrink-0">
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E11D48] shrink-0">
                                 <XCircle className="w-4 h-4" />
                                 Your Selection
                               </span>
@@ -263,10 +263,10 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
 
                     {/* Explanation Block */}
                     {q.explanation && (
-                      <div className="mt-4 p-3.5 rounded-2xl bg-[#FCEBF2]/75 border border-[#F4A9C7]/60 text-xs text-[#524455] flex items-start gap-2.5">
-                        <Lightbulb className="w-4 h-4 text-[#C24178] shrink-0 mt-0.5" />
+                      <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF1E6] border border-[#FDBA74]/60 text-xs text-[#57534E] flex items-start gap-2.5">
+                        <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
                         <div>
-                          <span className="font-bold text-[#1F1722]">
+                          <span className="font-bold text-[#1C1917]">
                             Explanation:
                           </span>{' '}
                           {q.explanation}

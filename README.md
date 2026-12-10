@@ -1,6 +1,6 @@
 # ExamLoom — Automated MCQ Exam Platform
 
-**ExamLoom** transforms study documents (`.pdf`, `.docx`, `.csv`) into interactive timed MCQ exams with 4-tier automatic answer-key detection, server-synced anti-cheat timers, and diagnostic post-test analytics.
+**ExamLoom** transforms study documents (`.pdf`, `.docx`, `.csv`) into interactive timed MCQ exams with 4-tier automatic answer-key detection, JWT cloud accounts powered by MongoDB Atlas, drift-free timers, and diagnostic post-test analytics.
 
 ---
 
@@ -16,21 +16,22 @@
    - **Tier 3 — Trailing Answer Key Sections & Tables**: Separates end-of-document answer keys (`1. B`, `2. C`) and solution grids so they map accurately without creating phantom questions.
    - **Tier 4 — Human-in-the-Loop Safeguard**: Surfaces an amber warning badge in the Pre-Test Preview so users can fill missing keys manually or run an unscored practice session.
 
-3. **Server-Authoritative, Drift-Free Exam Runner**
+3. **Cloud Persistence & JWT Authentication (MongoDB Atlas + Motor)**
+   - User-scoped accounts (`POST /api/v1/auth/signup`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`) with bcrypt password hashing and HS256 JWT Bearer tokens.
+   - Async `motor` driver storing `users`, `exams`, and `attempts` in MongoDB Atlas with startup indexes.
+   - Public landing page (`/`), Login/Signup (`/login`, `/signup`), and protected workspace routes (`/dashboard`, `/upload`, `/exams/:id/setup`, `/exams/:id/take`, `/attempts/:id/report`).
+
+4. **Server-Authoritative, Drift-Free Exam Runner**
    - Anti-cheat design: `correct_option` is stripped on the server before sending questions to the active test runner, with persisted shuffled-option mapping (`option_map`) for accurate grading.
    - Drift-free timer: Computes `clockOffset = server_now - Date.now()` and ticks `remainingMs = expires_at - (Date.now() + clockOffset)`, preventing client clock skew or tab-sleep drift.
    - Debounced auto-save persisting selections, clear-answer (`null`), review flags, and per-question time spent.
-   - Idempotent manual and auto-submit on timer expiry (with a 5-second network grace window).
+   - Celebratory submission burst screen transitioning to full diagnostic reports.
 
-4. **Post-Test Diagnostic Report & Analytics**
+5. **Post-Test Diagnostic Report & Analytics**
    - Executive KPI Strip: Total Score, Accuracy Rate (`Correct / Attempted`), Completion Rate, and Time Used vs. Allotted.
-   - Radial SVG score ring and Recharts performance breakdowns.
+   - Animated radial SVG score ring and Recharts performance breakdowns.
    - Question-by-Question Review Feed with filter pills (`All`, `Wrong Only`, `Correct`, `Skipped`) and side-by-side diffs.
-   - One-click exports: Print-formatted PDF Scorecard (`@media print` clean white layout) and raw attempt CSV downloads.
-
-5. **SEO & Discoverability Ready**
-   - Route-aware `document.title` updates, Open Graph & Twitter Card meta tags, `SoftwareApplication` JSON-LD structured data, [`robots.txt`](frontend/public/robots.txt), and [`sitemap.xml`](frontend/public/sitemap.xml).
-   - > **Deployment Note:** Before deploying to your custom domain, update the placeholder URLs (`https://examloom.app/...`) in `frontend/public/sitemap.xml`.
+   - One-click exports: Print-formatted PDF Scorecard (`@media print` clean white layout) and authenticated CSV downloads.
 
 ---
 
@@ -39,12 +40,12 @@
 | Layer | Technology |
 |---|---|
 | **Frontend Core** | React 19 + TypeScript + Vite |
-| **Styling & UI** | Tailwind CSS v4 (Frosted Blush-Glass theme) + Radix UI Primitives + Lucide Icons |
-| **Client State** | Zustand with `localStorage` session persistence |
+| **Styling & UI** | Tailwind CSS v4 (Sunset Orange & Warm Cream theme) + Radix UI Primitives + Lucide Icons |
+| **Client State** | Zustand with `localStorage` persistence (`examloom_auth`, `mcq_live_exam_session`) |
 | **Animations** | Framer Motion springs & transitions (`reducedMotion="user"`) |
 | **Charts** | Recharts (Radial Rings & Bar Breakdown) |
-| **Backend API** | Python FastAPI + Pydantic v2 |
-| **Database** | SQLAlchemy + SQLite (PostgreSQL compatible) |
+| **Backend API** | Python FastAPI + Pydantic v2 + PyJWT + Passlib (`bcrypt`) |
+| **Database** | MongoDB Atlas via async `motor` (`pymongo[srv]`, `dnspython`) |
 | **Document Parsers** | `pymupdf`, `pdfplumber`, `python-docx`, `pandas` |
 
 ---
@@ -54,14 +55,18 @@
 ### 1. Prerequisites
 - Python 3.10+
 - Node.js 18+ and `pnpm` (or `npm`)
+- A MongoDB Atlas cluster connection string (`MONGODB_URI`)
 
 ### 2. Backend Setup & Startup
 ```powershell
 # Navigate to backend directory
 cd backend
 
+# Copy environment template and configure MONGODB_URI & JWT_SECRET_KEY
+copy .env.example .env
+
 # Install dependencies
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # Start FastAPI server on 127.0.0.1:8000
 python run.py
@@ -86,7 +91,7 @@ Frontend application: `http://localhost:5173`
 
 ## 🧪 Automated Testing
 
-Run the integration test suite verifying document ingestion, key detection, timer calculation, shuffled-option grading, and clear-answer persistence:
+Run the integration test suite verifying MongoDB Atlas connection, JWT signup/login, document ingestion, key detection, shuffled-option grading, and CSV export:
 
 ```powershell
 python backend/tests/test_platform.py
@@ -108,38 +113,41 @@ mcq-platform/
 ├── .gitignore
 ├── README.md
 ├── backend/
+│   ├── .env.example             # Environment variables template (MONGODB_URI, JWT_SECRET_KEY)
 │   ├── app/
-│   │   ├── main.py              # FastAPI app with CORS & lifespan DB init
+│   │   ├── main.py              # FastAPI app with CORS & MongoDB lifespan connection
 │   │   ├── config.py            # Settings via pydantic-settings
-│   │   ├── database.py          # SQLAlchemy engine & session factory
-│   │   ├── models/              # ORM models (Exam, Question, Attempt, AttemptAnswer)
-│   │   ├── schemas/             # Pydantic schemas for requests, responses & reports
-│   │   ├── routers/             # API v1 routes (uploads, exams, attempts)
-│   │   ├── services/            # Atomic server grading & drift-free timer logic
+│   │   ├── database.py          # Async Motor client & startup indexes
+│   │   ├── models/              # Domain enums (SourceType, AttemptStatus)
+│   │   ├── schemas/             # Pydantic schemas (auth, exam, attempt, report)
+│   │   ├── routers/             # API v1 routes (auth, uploads, exams, attempts)
+│   │   ├── services/            # Auth/JWT, grading & drift-free timer logic
 │   │   └── parsers/             # CSV, DOCX, PDF parsers & 4-tier answer detector
 │   ├── tests/
-│   │   └── test_platform.py     # Functional integration test suite
+│   │   └── test_platform.py     # Async MongoDB + JWT integration test suite
 │   ├── requirements.txt
 │   └── run.py                   # Development server runner (127.0.0.1:8000)
 │
 └── frontend/
     ├── index.html               # SEO meta tags, OG/Twitter tags & JSON-LD schema
     ├── public/
-    │   ├── favicon.svg          # ExamLoom vector icon
+    │   ├── favicon.svg          # ExamLoom Sunset Orange vector icon
     │   ├── robots.txt
     │   ├── sitemap.xml
     │   └── sample-templates/    # Sample CSV, DOCX, and PDF test documents
     └── src/
-        ├── app/                 # AppShell, ExamFocusLayout, router & main App
+        ├── app/                 # AppShell, ExamFocusLayout, ProtectedRoute, router
         ├── features/
-        │   ├── dashboard/       # Exam library & recent attempts
+        │   ├── home/            # PublicNavbar & interactive HomePage
+        │   ├── auth/            # Login & Sign Up pages
+        │   ├── dashboard/       # Protected Exam Library & Recent Attempts
         │   ├── upload/          # UploadDropzone, ParseStepper, QuestionPreview
         │   ├── config/          # DurationPresets, ExamConfigPanel
         │   ├── exam/            # CountdownTimer, QuestionCard, QuestionPalette, SubmitModal
         │   └── report/          # ScoreHeroCard, AnalyticsCharts, QuestionReview, ExportMenu
         ├── components/ui/       # Accessible UI primitives (AmbientBackdrop, Button, Card, Badge, Dialog, Progress)
-        ├── stores/              # Zustand stores (useExamStore, useUploadStore)
+        ├── stores/              # Zustand stores (useAuthStore, useExamStore, useUploadStore)
         ├── hooks/               # useExamTimer, useExamShortcuts, useLeaveGuard
-        ├── lib/                 # apiClient, motionPresets
+        ├── lib/                 # apiClient (Axios JWT interceptor), motionPresets
         └── types/               # TypeScript interfaces matching backend models
 ```

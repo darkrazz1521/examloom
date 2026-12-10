@@ -67,7 +67,7 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
                 cx="80"
                 cy="80"
                 r={radius}
-                stroke="#FCEBF2"
+                stroke="#FFF1E6"
                 strokeWidth="12"
                 fill="transparent"
               />
@@ -76,7 +76,7 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
                 cx="80"
                 cy="80"
                 r={radius}
-                stroke="#C24178"
+                stroke="#FF6B00"
                 strokeWidth="12"
                 strokeDasharray={circumference}
                 initial={{ strokeDashoffset: circumference }}
@@ -89,29 +89,29 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
 
             {/* Score in center of ring */}
             <div className="absolute flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-extrabold text-[#1F1722] tabular-nums">
+              <span className="text-2xl font-extrabold text-[#1C1917] tabular-nums">
                 {displayPct}%
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7E6E82]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
                 Score
               </span>
             </div>
           </div>
 
           <div className="text-center sm:text-left">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#C24178] px-3 py-1 rounded-full bg-[#FCEBF2] border border-[#F4A9C7]/60">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#EA580C] px-3 py-1 rounded-full bg-[#FFF1E6] border border-[#FDBA74]/60">
               Exam Performance Report
             </span>
-            <h1 className="text-2xl font-black text-[#1F1722] mt-2.5 tracking-tight">
+            <h1 className="text-2xl font-black text-[#1C1917] mt-2.5 tracking-tight">
               {report.exam_title}
             </h1>
-            <p className="text-sm text-[#524455] mt-1 tabular-nums">
+            <p className="text-sm text-[#57534E] mt-1 tabular-nums">
               Completed in {report.time_taken_formatted} of {report.allotted_time_formatted} allotted
             </p>
           </div>
         </div>
 
-        {/* Right: Staggered Frosted KPI Strip */}
+        {/* Right: Staggered KPI Strip */}
         <motion.div
           variants={staggerContainerVariants}
           initial="hidden"
@@ -121,15 +121,15 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
           {/* Total Marks */}
           <motion.div
             variants={staggerItemVariants}
-            className="p-3.5 rounded-2xl bg-white/80 border border-white text-center shadow-[0_4px_16px_rgba(157,60,99,0.05)]"
+            className="p-3.5 rounded-2xl bg-[#FFFBF7] border border-[#F3E6DC] text-center shadow-[0_4px_14px_rgba(249,115,22,0.06)]"
           >
-            <div className="flex items-center justify-center text-[#C24178] mb-1">
+            <div className="flex items-center justify-center text-[#FF6B00] mb-1">
               <Award className="w-4 h-4" />
             </div>
-            <div className="text-lg font-bold text-[#1F1722] tabular-nums">
+            <div className="text-lg font-bold text-[#1C1917] tabular-nums">
               {report.total_score} / {report.max_score}
             </div>
-            <div className="text-[11px] font-semibold text-[#7E6E82]">
+            <div className="text-[11px] font-semibold text-[#78716C]">
               Marks Earned
             </div>
           </motion.div>
@@ -137,15 +137,15 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
           {/* Accuracy */}
           <motion.div
             variants={staggerItemVariants}
-            className="p-3.5 rounded-2xl bg-white/80 border border-white text-center shadow-[0_4px_16px_rgba(157,60,99,0.05)]"
+            className="p-3.5 rounded-2xl bg-[#FFFBF7] border border-[#F3E6DC] text-center shadow-[0_4px_14px_rgba(249,115,22,0.06)]"
           >
-            <div className="flex items-center justify-center text-[#0F9D6B] mb-1">
+            <div className="flex items-center justify-center text-[#16A34A] mb-1">
               <Target className="w-4 h-4" />
             </div>
-            <div className="text-lg font-bold text-[#0F9D6B] tabular-nums">
+            <div className="text-lg font-bold text-[#16A34A] tabular-nums">
               {displayAcc}%
             </div>
-            <div className="text-[11px] font-semibold text-[#7E6E82]">
+            <div className="text-[11px] font-semibold text-[#78716C]">
               Accuracy
             </div>
           </motion.div>
@@ -153,15 +153,15 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
           {/* Correct */}
           <motion.div
             variants={staggerItemVariants}
-            className="p-3.5 rounded-2xl bg-[#ECFDF5]/85 border border-emerald-200/80 text-center"
+            className="p-3.5 rounded-2xl bg-[#DCFCE7]/80 border border-emerald-200 text-center"
           >
-            <div className="flex items-center justify-center text-[#0F9D6B] mb-1">
+            <div className="flex items-center justify-center text-[#16A34A] mb-1">
               <CheckCircle className="w-4 h-4" />
             </div>
-            <div className="text-lg font-bold text-[#0F9D6B] tabular-nums">
+            <div className="text-lg font-bold text-[#16A34A] tabular-nums">
               {report.correct_count}
             </div>
-            <div className="text-[11px] font-semibold text-[#524455]">
+            <div className="text-[11px] font-semibold text-[#57534E]">
               Correct
             </div>
           </motion.div>
@@ -169,15 +169,15 @@ export const ScoreHeroCard: React.FC<ScoreHeroCardProps> = ({ report }) => {
           {/* Wrong */}
           <motion.div
             variants={staggerItemVariants}
-            className="p-3.5 rounded-2xl bg-[#FFF1F4]/90 border border-rose-200/80 text-center"
+            className="p-3.5 rounded-2xl bg-[#FFE4E6]/85 border border-rose-200 text-center"
           >
-            <div className="flex items-center justify-center text-[#DC2658] mb-1">
+            <div className="flex items-center justify-center text-[#E11D48] mb-1">
               <XCircle className="w-4 h-4" />
             </div>
-            <div className="text-lg font-bold text-[#DC2658] tabular-nums">
+            <div className="text-lg font-bold text-[#E11D48] tabular-nums">
               {report.wrong_count}
             </div>
-            <div className="text-[11px] font-semibold text-[#524455]">
+            <div className="text-[11px] font-semibold text-[#57534E]">
               Incorrect
             </div>
           </motion.div>

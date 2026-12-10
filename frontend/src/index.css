@@ -3,25 +3,25 @@
 @layer base {
   :root {
     color-scheme: light;
-    --primary: #C24178;
-    --primary-hover: #A83264;
-    --primary-tint: #FCEBF2;
-    --primary-ring: #F4A9C7;
-    --correct: #0F9D6B;
-    --wrong: #DC2658;
+    --primary: #FF6B00;
+    --primary-hover: #EA580C;
+    --primary-tint: #FFF1E6;
+    --primary-ring: #FDBA74;
+    --correct: #16A34A;
+    --wrong: #E11D48;
     --review: #D97706;
-    --canvas: #FDF7F9;
-    --surface: rgba(255, 255, 255, 0.72);
-    --text-primary: #1F1722;
-    --text-secondary: #524455;
-    --text-muted: #7E6E82;
-    --border-color: rgba(255, 255, 255, 0.85);
+    --canvas: #FFFBF7;
+    --surface: #FFFFFF;
+    --text-primary: #1C1917;
+    --text-secondary: #57534E;
+    --text-muted: #78716C;
+    --border-color: #F3E6DC;
   }
 
   html,
   body {
-    background-color: #FDF7F9;
-    color: #1F1722;
+    background-color: #FFFBF7;
+    color: #1C1917;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -35,19 +35,17 @@
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 8px 32px rgba(157, 60, 99, 0.06);
+  background: #FFFFFF;
+  border: 1px solid #F3E6DC;
+  box-shadow: 0 10px 30px rgba(249, 115, 22, 0.08);
 }
 
 .glass-header {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border-bottom: 1px solid rgba(244, 182, 206, 0.45);
-  box-shadow: 0 4px 24px rgba(157, 60, 99, 0.04);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid #F3E6DC;
+  box-shadow: 0 4px 20px rgba(249, 115, 22, 0.05);
 }
 
 /* Print styles for Scorecard PDF export */
@@ -55,7 +53,7 @@
   html,
   body {
     background: #ffffff !important;
-    color: #1F1722 !important;
+    color: #1C1917 !important;
   }
   .glass-panel,
   .glass-header,
@@ -64,7 +62,7 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     box-shadow: none !important;
-    border-color: #E5DCE1 !important;
+    border-color: #E7E5E4 !important;
   }
   .no-print {
     display: none !important;

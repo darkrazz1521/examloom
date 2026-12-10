@@ -13,25 +13,19 @@ export const Badge: React.FC<BadgeProps> = ({
   ...props
 }) => {
   const variants = {
-    default:
-      'bg-white/80 text-[#524455] border border-rose-200/60',
-    success:
-      'bg-[#ECFDF5]/85 text-[#0F9D6B] border border-emerald-200/80',
-    danger:
-      'bg-[#FFF1F4]/85 text-[#DC2658] border border-rose-200/80',
-    warning:
-      'bg-[#FFFBEB]/85 text-[#D97706] border border-amber-200/80',
-    info:
-      'bg-[#FCEBF2]/90 text-[#C24178] border border-[#F4A9C7]/70',
-    outline:
-      'bg-white/60 border border-rose-200/70 text-[#524455]',
+    default: 'bg-[#FFFBF7] text-[#57534E] border border-[#F3E6DC]',
+    success: 'bg-[#DCFCE7] text-[#15803D] border border-emerald-200',
+    danger: 'bg-[#FFE4E6] text-[#E11D48] border border-rose-200',
+    warning: 'bg-[#FEF3C7] text-[#B45309] border border-amber-200',
+    info: 'bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/70',
+    outline: 'bg-white border border-[#F3E6DC] text-[#57534E]',
   };
 
   return (
     <span
       className={twMerge(
         clsx(
-          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold select-none backdrop-blur-xs',
+          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold select-none',
           variants[variant],
           className
         )

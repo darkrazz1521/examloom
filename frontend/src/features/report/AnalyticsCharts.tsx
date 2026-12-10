@@ -18,9 +18,9 @@ interface AnalyticsChartsProps {
 }
 
 const PALETTE_FILLS: Record<string, string> = {
-  Correct: '#0F9D6B',
-  Wrong: '#DC2658',
-  Unattempted: '#9E8FA2',
+  Correct: '#16A34A',
+  Wrong: '#E11D48',
+  Unattempted: '#78716C',
   Ungraded: '#D97706',
 };
 
@@ -32,12 +32,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
     <Card className="w-full rounded-3xl">
       <CardHeader className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BarChart2 className="w-4 h-4 text-[#C24178]" />
-          <h3 className="font-bold text-sm text-[#1F1722]">
+          <BarChart2 className="w-4 h-4 text-[#FF6B00]" />
+          <h3 className="font-bold text-sm text-[#1C1917]">
             Performance Breakdown
           </h3>
         </div>
-        <span className="text-xs font-medium text-[#7E6E82] tabular-nums">
+        <span className="text-xs font-medium text-[#78716C] tabular-nums">
           Total: {totalQuestions} Questions
         </span>
       </CardHeader>
@@ -52,26 +52,26 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
                 dataKey="name"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: '#524455', fontWeight: 500 }}
+                tick={{ fontSize: 12, fill: '#57534E', fontWeight: 500 }}
               />
               <YAxis
                 allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fontSize: 12, fill: '#7E6E82' }}
+                tick={{ fontSize: 12, fill: '#78716C' }}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.94)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.96)',
                   backdropFilter: 'blur(16px)',
                   borderRadius: '14px',
-                  border: '1px solid rgba(244, 169, 199, 0.7)',
-                  boxShadow: '0 8px 24px rgba(157, 60, 99, 0.12)',
-                  color: '#1F1722',
+                  border: '1px solid #FDBA74',
+                  boxShadow: '0 8px 24px rgba(249, 115, 22, 0.14)',
+                  color: '#1C1917',
                   fontSize: '12px',
                   fontWeight: 600,
                 }}
-                cursor={{ fill: 'rgba(194, 65, 120, 0.06)' }}
+                cursor={{ fill: 'rgba(255, 107, 0, 0.06)' }}
               />
               <Bar dataKey="value" radius={[8, 8, 0, 0]}>
                 {data.map((entry, index) => (

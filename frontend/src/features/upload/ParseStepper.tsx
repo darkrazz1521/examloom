@@ -51,15 +51,15 @@ export const ParseStepper: React.FC<ParseStepperProps> = ({
       transition={panelSpring}
       className="w-full max-w-2xl mx-auto my-6 p-4 sm:p-6 glass-panel rounded-2xl overflow-hidden"
     >
-      <h3 className="text-xs font-bold uppercase tracking-wider text-[#7E6E82] mb-6 text-center">
+      <h3 className="text-xs font-bold uppercase tracking-wider text-[#78716C] mb-6 text-center">
         Document Ingestion Pipeline
       </h3>
 
       <div className="grid grid-cols-2 gap-4 sm:flex sm:items-start sm:justify-between relative">
         {/* Background Connecting Line (desktop/tablet) */}
-        <div className="hidden sm:block absolute left-10 right-10 top-5 h-1 rounded-full bg-rose-100/90 z-0 overflow-hidden">
+        <div className="hidden sm:block absolute left-10 right-10 top-5 h-1 rounded-full bg-[#FFF1E6] z-0 overflow-hidden">
           <motion.div
-            className="h-full w-full origin-left rounded-full bg-linear-to-r from-[#C24178] to-[#0F9D6B] shadow-[0_0_12px_rgba(194,65,120,0.45)]"
+            className="h-full w-full origin-left rounded-full bg-linear-to-r from-[#FF7A18] to-[#16A34A] shadow-[0_0_12px_rgba(255,107,0,0.4)]"
             initial={{ scaleX: 0 }}
             animate={{ scaleX: progressFraction }}
             transition={panelSpring}
@@ -79,12 +79,12 @@ export const ParseStepper: React.FC<ParseStepperProps> = ({
               <div
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-all duration-300 ${
                   isDone
-                    ? 'bg-[#0F9D6B] text-white shadow-[0_6px_18px_rgba(15,157,107,0.28)]'
+                    ? 'bg-[#16A34A] text-white shadow-[0_6px_18px_rgba(22,163,74,0.28)]'
                     : isCurrent
-                    ? 'bg-[#C24178] text-white ring-4 ring-[#F4A9C7]/60 shadow-[0_6px_18px_rgba(194,65,120,0.28)]'
+                    ? 'bg-[#FF6B00] text-white ring-4 ring-[#FDBA74]/60 shadow-[0_6px_18px_rgba(255,107,0,0.28)]'
                     : isError
-                    ? 'bg-[#DC2658] text-white'
-                    : 'bg-white/85 text-[#7E6E82] border border-rose-200/70'
+                    ? 'bg-[#E11D48] text-white'
+                    : 'bg-[#FFFBF7] text-[#78716C] border border-[#F3E6DC]'
                 }`}
               >
                 {isDone ? (
@@ -115,8 +115,8 @@ export const ParseStepper: React.FC<ParseStepperProps> = ({
               <span
                 className={`mt-2 text-[11px] sm:text-xs font-medium text-center leading-tight ${
                   isDone || isCurrent
-                    ? 'text-[#1F1722] font-semibold'
-                    : 'text-[#7E6E82]'
+                    ? 'text-[#1C1917] font-semibold'
+                    : 'text-[#78716C]'
                 }`}
               >
                 {stage.label}
@@ -127,7 +127,7 @@ export const ParseStepper: React.FC<ParseStepperProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="mt-6 p-4 rounded-xl bg-[#FFF1F4]/90 border border-rose-200 text-[#DC2658] text-sm font-medium flex items-center gap-2">
+        <div className="mt-6 p-4 rounded-xl bg-[#FFE4E6] border border-rose-200 text-[#E11D48] text-sm font-medium flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
         </div>

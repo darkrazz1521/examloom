@@ -1,7 +1,7 @@
 import type { TargetAndTransition, Transition, Variants } from 'framer-motion';
 
 /**
- * Apple-inspired Liquid Glass Spring Physics & GPU-Composited Presets
+ * Sunset Orange & Warm Cream Motion System (GPU-Composited Springs)
  */
 export const panelSpring: Transition = {
   type: 'spring',
@@ -14,6 +14,12 @@ export const tapSpring: Transition = {
   type: 'spring',
   stiffness: 450,
   damping: 32,
+};
+
+export const celebrationSpring: Transition = {
+  type: 'spring',
+  stiffness: 300,
+  damping: 22,
 };
 
 export const pageTransitionVariants: Variants = {
@@ -51,7 +57,17 @@ export const staggerContainerVariants: Variants = {
 };
 
 export const staggerItemVariants: Variants = {
-  hidden: { opacity: 0, y: 12, scale: 0.985 },
+  hidden: { opacity: 0, y: 14, scale: 0.985 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: panelSpring,
+  },
+};
+
+export const scrollRevealVariants: Variants = {
+  hidden: { opacity: 0, y: 20, scale: 0.985 },
   visible: {
     opacity: 1,
     y: 0,
@@ -61,7 +77,7 @@ export const staggerItemVariants: Variants = {
 };
 
 export const cardHoverLift: TargetAndTransition = {
-  y: -2,
+  y: -3,
   transition: panelSpring,
 };
 
@@ -76,7 +92,7 @@ export const dropzoneSpring: TargetAndTransition = {
 };
 
 export const optionCardTap: TargetAndTransition = {
-  scale: 0.985,
+  scale: 0.98,
   transition: tapSpring,
 };
 
@@ -94,7 +110,7 @@ export const optionStaggerVariants: Variants = {
 
 export const questionSlideVariants: Variants = {
   enter: (direction: number) => ({
-    x: direction > 0 ? 36 : -36,
+    x: direction > 0 ? 40 : -40,
     opacity: 0,
     scale: 0.985,
   }),
@@ -108,7 +124,7 @@ export const questionSlideVariants: Variants = {
     },
   },
   exit: (direction: number) => ({
-    x: direction > 0 ? -36 : 36,
+    x: direction > 0 ? -40 : 40,
     opacity: 0,
     scale: 0.985,
     transition: {
@@ -127,10 +143,19 @@ export const paletteTileBounce: TargetAndTransition = {
 };
 
 export const timerUrgencyPulse: TargetAndTransition = {
-  opacity: [1, 0.68, 1],
-  scale: [1, 1.02, 1],
+  opacity: [1, 0.72, 1],
+  scale: [1, 1.025, 1],
   transition: {
-    duration: 1.2,
+    duration: 1.15,
+    repeat: Infinity,
+    ease: 'easeInOut',
+  },
+};
+
+export const heroFloatAnimation: TargetAndTransition = {
+  y: [0, -8, 0],
+  transition: {
+    duration: 5.5,
     repeat: Infinity,
     ease: 'easeInOut',
   },

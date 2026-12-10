@@ -11,7 +11,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
     <div
       className={twMerge(
         clsx(
-          'bg-white/70 backdrop-blur-xl rounded-2xl border border-white/80 shadow-[0_8px_32px_rgba(157,60,99,0.06)] overflow-hidden',
+          'bg-white rounded-2xl border border-[#F3E6DC] shadow-[0_10px_30px_rgba(249,115,22,0.08)] overflow-hidden',
           className
         )
       )}
@@ -30,7 +30,7 @@ export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={twMerge(
-        clsx('px-6 py-4 border-b border-rose-200/40 bg-white/40', className)
+        clsx('px-6 py-4 border-b border-[#F3E6DC] bg-[#FFFBF7]/75', className)
       )}
       {...props}
     >
@@ -59,7 +59,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={twMerge(
-        clsx('px-6 py-4 bg-white/55 border-t border-rose-200/40', className)
+        clsx('px-6 py-4 bg-[#FFFBF7] border-t border-[#F3E6DC]', className)
       )}
       {...props}
     >

@@ -26,19 +26,17 @@ export const DurationPresets: React.FC<DurationPresetsProps> = ({
     !PRESETS.some((p) => p.value === selectedMinutes)
   );
 
-  const activeSegment = customActive
-    ? 'custom'
-    : String(selectedMinutes);
+  const activeSegment = customActive ? 'custom' : String(selectedMinutes);
 
   return (
     <div className="space-y-3">
-      <label className="text-sm font-semibold text-[#1F1722] flex items-center gap-1.5">
-        <Clock className="w-4 h-4 text-[#C24178]" />
+      <label className="text-sm font-semibold text-[#1C1917] flex items-center gap-1.5">
+        <Clock className="w-4 h-4 text-[#FF6B00]" />
         Exam Duration
       </label>
 
-      {/* Apple-Style Segmented Control */}
-      <div className="grid grid-cols-4 gap-1 p-1.5 rounded-2xl bg-[#FCEBF2]/75 border border-rose-200/60 backdrop-blur-md">
+      {/* Sunset Orange Segmented Control */}
+      <div className="grid grid-cols-4 gap-1 p-1.5 rounded-2xl bg-[#FFF1E6] border border-[#F3E6DC]">
         {PRESETS.map((preset) => {
           const isSelected = activeSegment === String(preset.value);
           return (
@@ -51,14 +49,14 @@ export const DurationPresets: React.FC<DurationPresetsProps> = ({
                 onCustomMinutesChange('');
               }}
               className={`relative min-h-10 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer z-10 ${
-                isSelected ? 'text-[#A83264]' : 'text-[#524455] hover:text-[#1F1722]'
+                isSelected ? 'text-[#EA580C]' : 'text-[#57534E] hover:text-[#1C1917]'
               }`}
             >
               {isSelected && (
                 <motion.span
                   layoutId="duration-pill"
                   transition={panelSpring}
-                  className="absolute inset-0 rounded-xl bg-white/95 border border-white shadow-[0_2px_10px_rgba(194,65,120,0.12)] -z-10"
+                  className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
                 />
               )}
               {preset.label}
@@ -71,15 +69,15 @@ export const DurationPresets: React.FC<DurationPresetsProps> = ({
           onClick={() => setCustomActive(true)}
           className={`relative min-h-10 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer z-10 ${
             activeSegment === 'custom'
-              ? 'text-[#A83264]'
-              : 'text-[#524455] hover:text-[#1F1722]'
+              ? 'text-[#EA580C]'
+              : 'text-[#57534E] hover:text-[#1C1917]'
           }`}
         >
           {activeSegment === 'custom' && (
             <motion.span
               layoutId="duration-pill"
               transition={panelSpring}
-              className="absolute inset-0 rounded-xl bg-white/95 border border-white shadow-[0_2px_10px_rgba(194,65,120,0.12)] -z-10"
+              className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
             />
           )}
           Custom
@@ -88,7 +86,7 @@ export const DurationPresets: React.FC<DurationPresetsProps> = ({
 
       {/* Custom Minutes Input */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="text-xs text-[#7E6E82]">
+        <span className="text-xs text-[#78716C]">
           {customActive ? 'Custom duration:' : 'Or custom duration:'}
         </span>
         <div className="relative inline-flex items-center">
@@ -108,9 +106,9 @@ export const DurationPresets: React.FC<DurationPresetsProps> = ({
                 onSelectMinutes(num);
               }
             }}
-            className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-rose-200/80 bg-white/85 text-[#1F1722] focus:outline-none focus:ring-2 focus:ring-[#F4A9C7] tabular-nums"
+            className="w-24 px-3 py-1.5 min-h-9 text-sm rounded-xl border border-[#F3E6DC] bg-white text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#FDBA74] tabular-nums"
           />
-          <span className="ml-2 text-xs text-[#7E6E82]">minutes</span>
+          <span className="ml-2 text-xs text-[#78716C]">minutes</span>
         </div>
       </div>
     </div>

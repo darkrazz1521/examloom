@@ -36,8 +36,8 @@ export const SetupPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[#C24178] mb-2" />
-        <p className="text-xs text-[#7E6E82]">Loading exam configuration...</p>
+        <Loader2 className="w-8 h-8 animate-spin text-[#FF6B00] mb-2" />
+        <p className="text-xs text-[#78716C]">Loading exam configuration...</p>
       </div>
     );
   }
@@ -45,10 +45,10 @@ export const SetupPage: React.FC = () => {
   if (error || !exam) {
     return (
       <div className="max-w-md mx-auto my-16 p-8 glass-panel rounded-3xl text-center">
-        <AlertCircle className="w-10 h-10 text-[#DC2658] mx-auto mb-3" />
-        <h2 className="text-lg font-bold text-[#1F1722] mb-2">Exam Not Found</h2>
-        <p className="text-sm text-[#524455] mb-6">{error || 'Unable to find this exam'}</p>
-        <Button variant="primary" onClick={() => navigate('/')}>
+        <AlertCircle className="w-10 h-10 text-[#E11D48] mx-auto mb-3" />
+        <h2 className="text-lg font-bold text-[#1C1917] mb-2">Exam Not Found</h2>
+        <p className="text-sm text-[#57534E] mb-6">{error || 'Unable to find this exam'}</p>
+        <Button variant="primary" className="rounded-full" onClick={() => navigate('/dashboard')}>
           Back to Dashboard
         </Button>
       </div>

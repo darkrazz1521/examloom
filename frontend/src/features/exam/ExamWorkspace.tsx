@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutGrid, X } from 'lucide-react';
+import { LayoutGrid, X, Sparkles } from 'lucide-react';
 import { useExamStore } from '../../stores/useExamStore';
 import { useExamTimer } from '../../hooks/useExamTimer';
 import { useExamShortcuts } from '../../hooks/useExamShortcuts';
@@ -11,7 +11,7 @@ import { QuestionCard } from './QuestionCard';
 import { QuestionPalette } from './QuestionPalette';
 import { SubmitModal } from './SubmitModal';
 import { api } from '../../lib/apiClient';
-import { panelSpring } from '../../lib/motionPresets';
+import { celebrationSpring, panelSpring } from '../../lib/motionPresets';
 
 export const ExamWorkspace: React.FC = () => {
   const navigate = useNavigate();
@@ -40,6 +40,7 @@ export const ExamWorkspace: React.FC = () => {
   const [direction, setDirection] = useState(1);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
   const [isMobilePaletteOpen, setIsMobilePaletteOpen] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
 
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const answersRef = useRef(answers);
@@ -74,7 +75,10 @@ export const ExamWorkspace: React.FC = () => {
       const res = await api.submitAttempt(attemptId);
       setIsCompleted(true);
       setIsSubmitModalOpen(false);
-      navigate(`/attempts/${res.report_id}/report`);
+      setShowCelebration(true);
+      setTimeout(() => {
+        navigate(`/attempts/${res.report_id}/report`);
+      }, 1150);
     } catch (err) {
       console.error('Failed to submit exam:', err);
       setIsSubmitting(false);
@@ -172,15 +176,15 @@ export const ExamWorkspace: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="text-center p-8 glass-panel rounded-3xl max-w-sm">
-          <h2 className="text-lg font-bold text-[#1F1722] mb-2">
+          <h2 className="text-lg font-bold text-[#1C1917] mb-2">
             No Active Exam Found
           </h2>
-          <p className="text-sm text-[#524455] mb-6">
-            Please configure and start an exam from the dashboard or setup screen.
+          <p className="text-sm text-[#57534E] mb-6">
+            Please configure and start an exam from your dashboard.
           </p>
           <button
-            onClick={() => navigate('/')}
-            className="px-5 py-2.5 min-h-10 rounded-xl bg-[#C24178] text-white font-semibold text-sm hover:bg-[#A83264] transition-colors cursor-pointer"
+            onClick={() => navigate('/dashboard')}
+            className="px-6 py-2.5 min-h-10 rounded-full bg-linear-to-r from-[#FF7A18] to-[#F95A00] text-white font-semibold text-sm hover:opacity-95 transition-opacity cursor-pointer"
           >
             Go to Dashboard
           </button>
@@ -208,13 +212,13 @@ export const ExamWorkspace: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMobilePaletteOpen(true)}
-          className="w-full min-h-11 px-4 py-2.5 rounded-2xl glass-panel flex items-center justify-between text-xs font-semibold text-[#1F1722] cursor-pointer"
+          className="w-full min-h-11 px-4 py-2.5 rounded-2xl glass-panel flex items-center justify-between text-xs font-semibold text-[#1C1917] cursor-pointer"
         >
           <span className="inline-flex items-center gap-2">
-            <LayoutGrid className="w-4 h-4 text-[#C24178]" />
+            <LayoutGrid className="w-4 h-4 text-[#FF6B00]" />
             Question Navigator
           </span>
-          <span className="text-[#524455] tabular-nums">
+          <span className="text-[#57534E] tabular-nums">
             {answeredCount}/{totalQuestions} Answered • {flaggedCount} Flagged
           </span>
         </button>
@@ -260,7 +264,7 @@ export const ExamWorkspace: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Collapsible Question Palette Frosted Drawer */}
+      {/* Mobile Collapsible Question Palette Drawer */}
       <AnimatePresence>
         {isMobilePaletteOpen && (
           <motion.div
@@ -269,7 +273,7 @@ export const ExamWorkspace: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setIsMobilePaletteOpen(false)}
-            className="fixed inset-0 z-50 lg:hidden flex justify-end bg-[#1F1722]/30 backdrop-blur-md"
+            className="fixed inset-0 z-50 lg:hidden flex justify-end bg-[#1C1917]/30 backdrop-blur-md"
           >
             <motion.div
               initial={{ x: '100%' }}
@@ -277,16 +281,16 @@ export const ExamWorkspace: React.FC = () => {
               exit={{ x: '100%' }}
               transition={panelSpring}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs h-full bg-[#FDF7F9]/95 backdrop-blur-2xl border-l border-white/90 p-4 flex flex-col gap-3 shadow-2xl"
+              className="w-full max-w-xs h-full bg-[#FFFBF7] border-l border-[#F3E6DC] p-4 flex flex-col gap-3 shadow-2xl"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-[#1F1722]">
+                <span className="font-bold text-sm text-[#1C1917]">
                   Question Palette
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsMobilePaletteOpen(false)}
-                  className="min-w-10 min-h-10 rounded-xl bg-white/85 border border-rose-200/70 flex items-center justify-center text-[#524455] hover:text-[#1F1722] cursor-pointer"
+                  className="min-w-10 min-h-10 rounded-xl bg-white border border-[#F3E6DC] flex items-center justify-center text-[#57534E] hover:text-[#1C1917] cursor-pointer"
                   aria-label="Close Question Palette"
                 >
                   <X className="w-4 h-4" />
@@ -319,6 +323,68 @@ export const ExamWorkspace: React.FC = () => {
         answeredCount={answeredCount}
         flaggedCount={flaggedCount}
       />
+
+      {/* Celebratory Submission Burst Overlay */}
+      <AnimatePresence>
+        {showCelebration && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#FFFBF7]/92 backdrop-blur-xl px-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={celebrationSpring}
+              className="relative p-8 sm:p-10 rounded-3xl bg-white border border-[#F3E6DC] shadow-[0_24px_60px_rgba(249,115,22,0.16)] text-center max-w-sm w-full"
+            >
+              {/* Burst ring */}
+              <motion.div
+                initial={{ scale: 0.5, opacity: 0.9 }}
+                animate={{ scale: 1.45, opacity: 0 }}
+                transition={{ duration: 0.85, ease: 'easeOut' }}
+                className="absolute left-1/2 top-12 -translate-x-1/2 w-20 h-20 rounded-full border-4 border-[#16A34A]/50 pointer-events-none"
+              />
+
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={celebrationSpring}
+                className="w-20 h-20 mx-auto mb-5 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-[0_12px_28px_rgba(22,163,74,0.32)]"
+              >
+                <svg
+                  className="w-10 h-10"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <motion.path
+                    d="M5 13l4 4L19 7"
+                    initial={{ pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.45, delay: 0.12, ease: 'easeOut' }}
+                  />
+                </svg>
+              </motion.div>
+
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-bold mb-2">
+                <Sparkles className="w-3.5 h-3.5" />
+                Exam Submitted
+              </div>
+              <h2 className="text-xl font-black text-[#1C1917]">
+                Grading Complete!
+              </h2>
+              <p className="text-xs sm:text-sm text-[#57534E] mt-1.5">
+                Preparing your diagnostic report...
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

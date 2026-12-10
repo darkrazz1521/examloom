@@ -48,10 +48,10 @@ export const UploadStudio: React.FC = () => {
     <div className="space-y-8 pb-16">
       {/* Page Header */}
       <div className="text-center max-w-xl mx-auto space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1F1722] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">
           Upload &amp; Parse Studio
         </h1>
-        <p className="text-sm text-[#524455]">
+        <p className="text-sm text-[#57534E]">
           Upload your question bank to automatically extract questions, options, and embedded answer keys.
         </p>
       </div>

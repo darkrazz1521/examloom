@@ -33,19 +33,19 @@ export const ExamTopBar: React.FC<ExamTopBarProps> = ({
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-3">
         {/* Left: Title & Progress Fraction */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#C24178] to-[#D96596] flex items-center justify-center text-white shadow-[0_4px_14px_rgba(194,65,120,0.25)] shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-[#FF7A18] to-[#F95A00] flex items-center justify-center text-white shadow-[0_4px_14px_rgba(249,115,22,0.28)] shrink-0">
             <BookOpen className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-bold text-sm sm:text-base text-[#1F1722] truncate">
+            <h1 className="font-bold text-sm sm:text-base text-[#1C1917] truncate">
               {title}
             </h1>
-            <div className="flex items-center gap-2 text-xs text-[#7E6E82] tabular-nums">
+            <div className="flex items-center gap-2 text-xs text-[#78716C] tabular-nums">
               <span>
-                Answered <span className="font-bold text-[#1F1722]">{answeredCount}</span> of {totalQuestions}
+                Answered <span className="font-bold text-[#1C1917]">{answeredCount}</span> of {totalQuestions}
               </span>
               <span className="hidden sm:inline">•</span>
-              <span className="hidden sm:inline font-mono font-semibold text-[#C24178]">
+              <span className="hidden sm:inline font-mono font-semibold text-[#EA580C]">
                 {Math.round(progressPercent)}%
               </span>
             </div>
@@ -70,7 +70,7 @@ export const ExamTopBar: React.FC<ExamTopBarProps> = ({
             size="md"
             onClick={onSubmitClick}
             isLoading={isSubmitting}
-            className="min-h-10 font-semibold"
+            className="min-h-10 rounded-full font-semibold px-4 sm:px-5"
           >
             <Send className="w-4 h-4 mr-1.5" />
             <span className="hidden sm:inline">Submit Test</span>

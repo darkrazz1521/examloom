@@ -21,7 +21,7 @@ export const Progress = React.forwardRef<
       value={clamped}
       className={twMerge(
         clsx(
-          'relative h-2 w-full overflow-hidden rounded-full bg-rose-100/80 border border-white/80',
+          'relative h-2 w-full overflow-hidden rounded-full bg-[#FFF1E6] border border-[#F3E6DC]',
           className
         )
       )}
@@ -30,7 +30,7 @@ export const Progress = React.forwardRef<
       <motion.div
         className={twMerge(
           clsx(
-            'h-full w-full origin-left rounded-full bg-linear-to-r from-[#C24178] to-[#D96596]',
+            'h-full w-full origin-left rounded-full bg-linear-to-r from-[#FF7A18] to-[#F95A00]',
             indicatorClassName
           )
         )}

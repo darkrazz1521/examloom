@@ -69,21 +69,21 @@ export const QuestionPreview: React.FC = () => {
       {/* Summary Bar */}
       <div className="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-[#1F1722]">
+          <h2 className="text-lg font-bold text-[#1C1917]">
             {currentExam.title}
           </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-sm text-[#524455]">
-            <span className="font-semibold text-[#1F1722]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-sm text-[#57534E]">
+            <span className="font-semibold text-[#1C1917]">
               {totalQuestions} Questions Found
             </span>
-            <span className="text-[#7E6E82]">•</span>
-            <span className="flex items-center gap-1.5 text-[#0F9D6B] font-semibold">
+            <span className="text-[#78716C]">•</span>
+            <span className="flex items-center gap-1.5 text-[#16A34A] font-semibold">
               <CheckCircle2 className="w-4 h-4" />
               {detectedKeys} Answer Keys Detected
             </span>
             {missingKeys > 0 && (
               <>
-                <span className="text-[#7E6E82]">•</span>
+                <span className="text-[#78716C]">•</span>
                 <span className="flex items-center gap-1.5 text-[#D97706] font-semibold">
                   <AlertTriangle className="w-4 h-4" />
                   {missingKeys} Missing Keys
@@ -99,7 +99,7 @@ export const QuestionPreview: React.FC = () => {
             size="md"
             onClick={handleSaveEdits}
             isLoading={isSaving}
-            className="flex-1 sm:flex-none min-h-10"
+            className="flex-1 sm:flex-none rounded-full min-h-10"
           >
             <AnimatePresence mode="wait" initial={false}>
               {saveSuccess ? (
@@ -108,7 +108,7 @@ export const QuestionPreview: React.FC = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className="inline-flex items-center text-[#0F9D6B]"
+                  className="inline-flex items-center text-[#16A34A]"
                 >
                   <Check className="w-4 h-4 mr-1.5" />
                   Saved
@@ -121,7 +121,7 @@ export const QuestionPreview: React.FC = () => {
                   exit={{ opacity: 0 }}
                   className="inline-flex items-center"
                 >
-                  <Save className="w-4 h-4 mr-1.5 text-[#C24178]" />
+                  <Save className="w-4 h-4 mr-1.5 text-[#FF6B00]" />
                   Save Edits
                 </motion.span>
               )}
@@ -132,7 +132,7 @@ export const QuestionPreview: React.FC = () => {
             variant="primary"
             size="md"
             onClick={handleProceedToConfig}
-            className="flex-1 sm:flex-none min-h-10"
+            className="flex-1 sm:flex-none rounded-full min-h-10"
           >
             Configure &amp; Start
             <ArrowRight className="w-4 h-4 ml-1.5" />
@@ -141,11 +141,11 @@ export const QuestionPreview: React.FC = () => {
       </div>
 
       {missingKeys > 0 && (
-        <div className="p-4 rounded-2xl bg-[#FFFBEB]/85 backdrop-blur-md border border-amber-200/80 text-[#92400E] text-sm flex items-start gap-3">
+        <div className="p-4 rounded-2xl bg-[#FEF3C7]/85 border border-amber-200 text-[#92400E] text-sm flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold">Review Missing Answer Keys: </span>
-            {missingKeys} questions don&apos;t have detected answers. You can click on any option letter
+            {missingKeys} questions don&apos;t have detected answers. Click on any option letter
             (A, B, C, D) below to set the correct key manually before starting the exam.
           </div>
         </div>
@@ -168,15 +168,13 @@ export const QuestionPreview: React.FC = () => {
             <motion.div key={q.id || index} variants={staggerItemVariants}>
               <Card
                 className={`transition-all ${
-                  isMissingKey
-                    ? 'border-amber-300/80 bg-[#FFFBEB]/45'
-                    : ''
+                  isMissingKey ? 'border-amber-300 bg-[#FFFBF2]' : ''
                 }`}
               >
                 <CardContent className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#FCEBF2] text-[#C24178] border border-[#F4A9C7]/60 font-bold text-xs flex items-center justify-center">
+                      <span className="w-7 h-7 rounded-lg bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs flex items-center justify-center">
                         Q{q.q_index}
                       </span>
                       {q.correct_option ? (
@@ -189,16 +187,14 @@ export const QuestionPreview: React.FC = () => {
                           )}
                         </Badge>
                       ) : (
-                        <Badge variant="warning">
-                          Missing Key
-                        </Badge>
+                        <Badge variant="warning">Missing Key</Badge>
                       )}
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setEditingId(isEditing ? null : q.id)}
-                      className="min-h-9 px-3 py-1.5 rounded-xl text-xs font-medium text-[#524455] hover:text-[#C24178] hover:bg-white/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="min-h-9 px-3 py-1.5 rounded-xl text-xs font-medium text-[#57534E] hover:text-[#EA580C] hover:bg-[#FFF1E6] flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       {isEditing ? 'Done Editing' : 'Edit Question'}
@@ -210,11 +206,11 @@ export const QuestionPreview: React.FC = () => {
                     <textarea
                       value={q.prompt_text}
                       onChange={(e) => updateQuestionText(q.id, e.target.value)}
-                      className="w-full p-3 text-sm rounded-xl border border-[#F4A9C7] bg-white/90 text-[#1F1722] focus:outline-none focus:ring-2 focus:ring-[#F4A9C7] mb-3"
+                      className="w-full p-3 text-sm rounded-xl border border-[#FDBA74] bg-white text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#FDBA74] mb-3"
                       rows={2}
                     />
                   ) : (
-                    <p className="text-sm font-medium text-[#1F1722] mb-4 leading-relaxed">
+                    <p className="text-sm font-medium text-[#1C1917] mb-4 leading-relaxed">
                       {q.prompt_text}
                     </p>
                   )}
@@ -233,15 +229,15 @@ export const QuestionPreview: React.FC = () => {
                           onClick={() => updateQuestionAnswer(q.id, optKey)}
                           className={`flex items-center gap-3 p-2.5 min-h-11 rounded-xl border text-sm cursor-pointer transition-all ${
                             isCorrect
-                              ? 'bg-[#ECFDF5]/90 border-[#0F9D6B] text-[#065F46] font-medium ring-1 ring-[#0F9D6B]/60 shadow-xs'
-                              : 'bg-white/65 border-rose-200/60 text-[#1F1722] hover:bg-white/95 hover:border-[#F4A9C7]'
+                              ? 'bg-[#DCFCE7]/80 border-[#16A34A] text-[#14532D] font-medium ring-1 ring-[#16A34A]/60 shadow-xs'
+                              : 'bg-[#FFFBF7] border-[#F3E6DC] text-[#1C1917] hover:bg-white hover:border-[#FDBA74]'
                           }`}
                         >
                           <span
                             className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 transition-colors ${
                               isCorrect
-                                ? 'bg-[#0F9D6B] text-white'
-                                : 'bg-white border border-rose-200 text-[#524455]'
+                                ? 'bg-[#16A34A] text-white'
+                                : 'bg-white border border-[#F3E6DC] text-[#57534E]'
                             }`}
                           >
                             {optKey}
@@ -253,7 +249,7 @@ export const QuestionPreview: React.FC = () => {
                               value={optText}
                               onClick={(e) => e.stopPropagation()}
                               onChange={(e) => updateOptionText(q.id, optKey, e.target.value)}
-                              className="flex-1 bg-white border border-[#F4A9C7] rounded-lg px-2 py-1 text-xs text-[#1F1722] focus:outline-none focus:ring-2 focus:ring-[#F4A9C7]"
+                              className="flex-1 bg-white border border-[#FDBA74] rounded-lg px-2 py-1 text-xs text-[#1C1917] focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                             />
                           ) : (
                             <span className="flex-1 break-words leading-snug">{optText}</span>
@@ -266,7 +262,7 @@ export const QuestionPreview: React.FC = () => {
                               transition={tapSpring}
                               className="shrink-0 ml-auto"
                             >
-                              <CheckCircle2 className="w-4 h-4 text-[#0F9D6B]" />
+                              <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
                             </motion.div>
                           )}
                         </motion.div>

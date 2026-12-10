@@ -1,5 +1,8 @@
 import axios from 'axios';
+import { useAuthStore } from '../stores/useAuthStore';
 import type {
+  AuthResponse,
+  UserProfile,
   Exam,
   Question,
   QuestionUpdate,
@@ -9,14 +12,70 @@ import type {
   FullReportResponse,
 } from '../types/exam.types';
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
+
 export const apiClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
+// Attach Bearer JWT token automatically on every API request
+apiClient.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().token;
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Handle expired/invalid tokens uniformly
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url: string = error?.config?.url || '';
+    const isAuthAttempt = url.includes('/auth/login') || url.includes('/auth/signup');
+
+    if (status === 401 && !isAuthAttempt) {
+      useAuthStore.getState().logout();
+      if (
+        typeof window !== 'undefined' &&
+        window.location.pathname !== '/login' &&
+        window.location.pathname !== '/signup'
+      ) {
+        window.location.assign('/login');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const api = {
+  // Auth
+  signup: async (payload: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<AuthResponse> => {
+    const res = await apiClient.post<AuthResponse>('/auth/signup', payload);
+    return res.data;
+  },
+
+  login: async (payload: {
+    email: string;
+    password: string;
+  }): Promise<AuthResponse> => {
+    const res = await apiClient.post<AuthResponse>('/auth/login', payload);
+    return res.data;
+  },
+
+  getMe: async (): Promise<UserProfile> => {
+    const res = await apiClient.get<UserProfile>('/auth/me');
+    return res.data;
+  },
+
   // Upload and parse
   parseFile: async (file: File): Promise<Exam> => {
     const formData = new FormData();
@@ -104,7 +163,10 @@ export const api = {
     return res.data;
   },
 
-  getExportCsvUrl: (attemptId: string): string => {
-    return `/api/v1/attempts/${attemptId}/export/csv`;
+  exportCsvBlob: async (attemptId: string): Promise<Blob> => {
+    const res = await apiClient.get(`/attempts/${attemptId}/export/csv`, {
+      responseType: 'blob',
+    });
+    return res.data;
   },
 };

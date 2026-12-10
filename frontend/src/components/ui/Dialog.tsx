@@ -19,7 +19,7 @@ export const DialogOverlay = React.forwardRef<
     ref={ref}
     className={twMerge(
       clsx(
-        'fixed inset-0 z-50 bg-[#1F1722]/30 backdrop-blur-md transition-opacity',
+        'fixed inset-0 z-50 bg-[#1C1917]/30 backdrop-blur-md transition-opacity',
         className
       )
     )}
@@ -48,11 +48,11 @@ export const DialogContent = React.forwardRef<
         initial={{ opacity: 0, scale: 0.94, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={panelSpring}
-        className="relative grid gap-4 rounded-3xl border border-white/90 bg-white/85 backdrop-blur-2xl p-6 shadow-[0_24px_60px_rgba(157,60,99,0.16)]"
+        className="relative grid gap-4 rounded-3xl border border-[#F3E6DC] bg-white/95 backdrop-blur-2xl p-6 shadow-[0_24px_60px_rgba(28,25,23,0.18)]"
       >
         {children}
         <DialogPrimitive.Close
-          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-[#7E6E82] hover:text-[#1F1722] hover:bg-rose-100/60 transition-colors focus:outline-none focus:ring-2 focus:ring-[#F4A9C7]"
+          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-[#78716C] hover:text-[#1C1917] hover:bg-[#FFF1E6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
@@ -76,7 +76,7 @@ export const DialogFooter = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={twMerge(
-      clsx('flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-rose-200/40', className)
+      clsx('flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-[#F3E6DC]', className)
     )}
     {...props}
   />
@@ -89,7 +89,7 @@ export const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={twMerge(
-      clsx('text-lg font-bold leading-none tracking-tight text-[#1F1722]', className)
+      clsx('text-lg font-bold leading-none tracking-tight text-[#1C1917]', className)
     )}
     {...props}
   />
@@ -102,7 +102,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={twMerge(clsx('text-sm text-[#524455]', className))}
+    className={twMerge(clsx('text-sm text-[#57534E]', className))}
     {...props}
   />
 ));

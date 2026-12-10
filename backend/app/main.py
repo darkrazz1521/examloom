@@ -42,9 +42,9 @@ app.include_router(exams_router, prefix="/api/v1")
 app.include_router(attempts_router, prefix="/api/v1")
 
 
-@app.get("/api/v1/health", tags=["Health"])
+@app.api_route("/api/v1/health", methods=["GET", "HEAD"], tags=["Health"])
 async def health_check():
-    """Health check endpoint."""
+    """Health check endpoint supporting both GET and HEAD probes."""
     from app.database import _db
 
     return {
@@ -54,7 +54,7 @@ async def health_check():
     }
 
 
-@app.get("/", tags=["Root"])
+@app.api_route("/", methods=["GET", "HEAD"], tags=["Root"])
 async def root():
     return {
         "message": "Welcome to ExamLoom API",

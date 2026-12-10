@@ -8,7 +8,12 @@ import os
 import sys
 import uuid
 
-sys.path.insert(0, os.path.abspath("backend"))
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
+SAMPLE_DIR = REPO_ROOT / "frontend" / "public" / "sample-templates"
+sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi import UploadFile
 
@@ -53,7 +58,7 @@ async def run_async():
 
     try:
         print("=== 3. Test CSV Ingestion ===", flush=True)
-        csv_path = os.path.join("frontend", "public", "sample-templates", "sample.csv")
+        csv_path = SAMPLE_DIR / "sample.csv"
         with open(csv_path, "rb") as f:
             csv_bytes = f.read()
 
@@ -67,8 +72,8 @@ async def run_async():
         )
 
         print("=== 4. Test DOCX Ingestion ===", flush=True)
-        docx_path = os.path.join("frontend", "public", "sample-templates", "sample_exam.docx")
-        if os.path.exists(docx_path):
+        docx_path = SAMPLE_DIR / "sample_exam.docx"
+        if docx_path.exists():
             with open(docx_path, "rb") as f:
                 docx_bytes = f.read()
             upload_docx = UploadFile(
@@ -79,8 +84,8 @@ async def run_async():
             print(f"✓ DOCX Ingestion: {exam_docx.total_questions} questions parsed", flush=True)
 
         print("=== 5. Test PDF Ingestion ===", flush=True)
-        pdf_path = os.path.join("frontend", "public", "sample-templates", "sample_exam.pdf")
-        if os.path.exists(pdf_path):
+        pdf_path = SAMPLE_DIR / "sample_exam.pdf"
+        if pdf_path.exists():
             with open(pdf_path, "rb") as f:
                 pdf_bytes = f.read()
             upload_pdf = UploadFile(

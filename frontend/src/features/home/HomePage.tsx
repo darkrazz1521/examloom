@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { PublicNavbar } from './PublicNavbar';
 import { AmbientBackdrop } from '../../components/ui/AmbientBackdrop';
+import { InstallAppBanner } from '../../components/pwa/InstallAppBanner';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -97,6 +98,11 @@ export const HomePage: React.FC = () => {
       <PublicNavbar />
 
       <main className="relative z-10 flex-1">
+        {/* Custom PWA Install Prompt */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <InstallAppBanner />
+        </div>
+
         {/* Hero Section */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">

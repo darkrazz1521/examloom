@@ -16,6 +16,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Card, CardContent } from '../../components/ui/Card';
+import { InstallAppBanner } from '../../components/pwa/InstallAppBanner';
 import { ExamHistoryCard } from './ExamHistoryCard';
 import { api } from '../../lib/apiClient';
 import { useAuthStore } from '../../stores/useAuthStore';
@@ -68,7 +69,9 @@ export const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-10 pb-16">
+    <div className="space-y-8 pb-16">
+      <InstallAppBanner />
+
       {/* Warm Sunset Workspace Banner */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}

@@ -28,7 +28,7 @@ export const PublicNavbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 glass-header">
+    <header className="sticky top-0 z-40 glass-header safe-area-top">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 group min-w-0 shrink">

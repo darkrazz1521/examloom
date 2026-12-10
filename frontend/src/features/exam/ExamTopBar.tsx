@@ -29,7 +29,7 @@ export const ExamTopBar: React.FC<ExamTopBarProps> = ({
     totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0;
 
   return (
-    <header className="sticky top-0 z-30 glass-header">
+    <header className="sticky top-0 z-30 glass-header safe-area-top">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-3">
         {/* Left: Title & Progress Fraction */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">

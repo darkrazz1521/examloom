@@ -11,6 +11,7 @@ import {
   Home,
 } from 'lucide-react';
 import { AmbientBackdrop } from '../../components/ui/AmbientBackdrop';
+import { MobileBottomNav } from '../../components/pwa/MobileBottomNav';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { panelSpring } from '../../lib/motionPresets';
 
@@ -52,7 +53,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       <AmbientBackdrop />
 
       {/* Sticky Sunset Frosted Navbar */}
-      <header className="sticky top-0 z-40 glass-header no-print">
+      <header className="sticky top-0 z-40 glass-header safe-area-top no-print">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
           <Link to="/" className="flex items-center gap-1.5 sm:gap-3 group min-w-0 shrink-0">
             <motion.div
@@ -165,16 +166,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       </header>
 
       {/* Main Content Area */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:py-8 md:pb-8">
         {children}
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 bg-white border-t border-[#F3E6DC] py-5 text-center text-xs text-[#78716C] no-print">
+      <footer className="relative z-10 bg-white border-t border-[#F3E6DC] pt-5 pb-24 md:pb-5 text-center text-xs text-[#78716C] no-print">
         <div className="max-w-7xl mx-auto px-4">
           ExamLoom • Sunset Orange Edition • 4-Tier Answer Detection
         </div>
       </footer>
+
+      {/* Native Mobile Bottom Navigation Bar */}
+      <MobileBottomNav />
     </div>
   );
 };

@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --primary: #C24178;
+    --primary-hover: #A83264;
+    --primary-tint: #FCEBF2;
+    --primary-ring: #F4A9C7;
+    --correct: #0F9D6B;
+    --wrong: #DC2658;
+    --review: #D97706;
+    --canvas: #FDF7F9;
+    --surface: rgba(255, 255, 255, 0.72);
+    --text-primary: #1F1722;
+    --text-secondary: #524455;
+    --text-muted: #7E6E82;
+    --border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  html,
+  body {
+    background-color: #FDF7F9;
+    color: #1F1722;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px rgba(157, 60, 99, 0.06);
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-bottom: 1px solid rgba(244, 182, 206, 0.45);
+  box-shadow: 0 4px 24px rgba(157, 60, 99, 0.04);
+}
+
+/* Print styles for Scorecard PDF export */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1F1722 !important;
+  }
+  .glass-panel,
+  .glass-header,
+  [class*="backdrop-blur"] {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border-color: #E5DCE1 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+}

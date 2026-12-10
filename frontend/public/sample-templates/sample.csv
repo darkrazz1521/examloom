@@ -1,0 +1,11 @@
+question,option_a,option_b,option_c,option_d,answer,explanation
+"Which planet in our solar system is known as the Red Planet?","Venus","Mars","Jupiter","Saturn","B","Mars appears red due to the iron oxide (rust) prevalent on its surface."
+"What is the chemical symbol for Gold?","Ag","Fe","Au","Pb","C","Au is derived from the Latin word aurum, meaning shining dawn."
+"Which data structure operates on a First In, First Out (FIFO) basis?","Stack","Queue","Binary Tree","Hash Map","B","A Queue follows the FIFO principle where the first element added is the first one removed."
+"What is the time complexity of searching an element in a balanced Binary Search Tree (BST)?","O(1)","O(n)","O(log n)","O(n log n)","C","Searching a balanced BST halves the search space at each level, yielding O(log n) time."
+"Who wrote the play 'Hamlet'?","Charles Dickens","William Shakespeare","Jane Austen","Mark Twain","B","Hamlet is a tragedy written by William Shakespeare between 1599 and 1601."
+"What is the primary function of ribosomes in a biological cell?","DNA replication","Lipid synthesis","Protein synthesis","ATP production","C","Ribosomes translate messenger RNA (mRNA) into polypeptide chains during protein synthesis."
+"In computer networking, what does the abbreviation HTTP stand for?","High Transfer Text Protocol","HyperText Transfer Protocol","Hyperlink Text Tracking Protocol","Host Text Transport Protocol","B","HTTP stands for HyperText Transfer Protocol, the foundation of the World Wide Web."
+"Which gas makes up the largest percentage of Earth's atmosphere?","Oxygen","Carbon Dioxide","Nitrogen","Argon","C","Nitrogen constitutes approximately 78% of Earth's atmosphere."
+"Which programming language was created by Guido van Rossum in 1991?","Java","Python","C++","Ruby","B","Guido van Rossum developed Python with an emphasis on code readability and clean syntax."
+"What is the capital city of Australia?","Sydney","Melbourne","Canberra","Brisbane","C","Canberra was chosen as the capital city of Australia in 1908 as a compromise between Sydney and Melbourne."

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Allow: /upload
+Disallow: /exams/
+Disallow: /attempts/

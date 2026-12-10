@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="examloom-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D96596" />
+      <stop offset="100%" stop-color="#C24178" />
+    </linearGradient>
+    <linearGradient id="examloom-highlight" x1="12" y1="8" x2="52" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#examloom-bg)" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" />
+  <rect x="6" y="6" width="52" height="28" rx="14" fill="url(#examloom-highlight)" />
+  <path
+    d="M21 20.5C21 19.12 22.12 18 23.5 18H40.5C41.88 18 43 19.12 43 20.5V22.5C43 23.88 41.88 25 40.5 25H28V29.5H37.5C38.88 29.5 40 30.62 40 32C40 33.38 38.88 34.5 37.5 34.5H28V39H40.5C41.88 39 43 40.12 43 41.5V43.5C43 44.88 41.88 46 40.5 46H23.5C22.12 46 21 44.88 21 43.5V20.5Z"
+    fill="#FDF7F9"
+  />
+  <circle cx="46.5" cy="17.5" r="5" fill="#FCEBF2" />
+  <path
+    d="M44.3 17.6L45.8 19.1L48.9 15.9"
+    stroke="#C24178"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

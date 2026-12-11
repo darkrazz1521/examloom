@@ -1,5 +1,7 @@
 """Async HTTP client for the custom ExamLoom-1.5B Modal inference API."""
 
+import difflib
+import random
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,7 +38,6 @@ def chunk_study_text(text: str, max_chars: int = 2000) -> List[str]:
                 chunks.append("\n\n".join(current))
                 current = []
                 current_len = 0
-            # Split oversized paragraph into slices on whitespace
             start = 0
             while start < len(para):
                 end = min(start + max_chars, len(para))
@@ -83,6 +84,104 @@ def _normalize_correct_option(val: Any) -> Optional[str]:
     return None
 
 
+def _normalize_prompt_for_dedup(prompt: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9\s]", " ", prompt.lower()).split())
+
+
+def is_near_duplicate(
+    prompt: str,
+    existing_prompts: List[str],
+    threshold: float = 0.75,
+) -> bool:
+    """Return True if ``prompt`` closely matches any existing prompt (> threshold)."""
+    norm_new = _normalize_prompt_for_dedup(prompt)
+    if not norm_new:
+        return False
+    for existing in existing_prompts:
+        norm_old = _normalize_prompt_for_dedup(existing)
+        if norm_new == norm_old:
+            return True
+        if difflib.SequenceMatcher(None, norm_new, norm_old).ratio() > threshold:
+            return True
+    return False
+
+
+def shuffle_mcq_options(mcq: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Randomly permute option texts across A/B/C/D and remap ``correct_option``
+    to the new key corresponding to the original correct answer.
+    """
+    opts_field = "options_json" if "options_json" in mcq else "options"
+    options = mcq.get(opts_field)
+    if not isinstance(options, dict) or len(options) < 2:
+        return mcq
+
+    keys = sorted(options.keys())
+    orig_correct = _normalize_correct_option(mcq.get("correct_option"))
+
+    items = [(k, options[k]) for k in keys]
+    random.shuffle(items)
+
+    shuffled_options = {
+        new_k: text for new_k, (_, text) in zip(keys, items)
+    }
+
+    new_correct = orig_correct
+    if orig_correct:
+        for new_k, (old_k, _) in zip(keys, items):
+            if old_k == orig_correct:
+                new_correct = new_k
+                break
+
+    updated = dict(mcq)
+    updated[opts_field] = shuffled_options
+    updated["correct_option"] = new_correct
+    return updated
+
+
+async def fetch_wikipedia_extract(topic: str, max_chars: int = 2200) -> str:
+    """
+    Fetch a plaintext Wikipedia summary/article extract (~2,200 chars) for topic-only
+    quiz generation via the MediaWiki API, returning empty string gracefully on miss.
+    """
+    clean_topic = (topic or "").strip()
+    if not clean_topic:
+        return ""
+
+    url = "https://en.wikipedia.org/w/api.php"
+    params = {
+        "action": "query",
+        "prop": "extracts",
+        "explaintext": "1",
+        "exchars": str(max_chars),
+        "redirects": "1",
+        "format": "json",
+        "titles": clean_topic,
+    }
+    headers = {"User-Agent": "ExamLoom/2.1 (https://github.com/darkrazz1521/examloom)"}
+
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(url, params=params, headers=headers)
+            resp.raise_for_status()
+            payload = resp.json()
+    except Exception:
+        return ""
+
+    pages = payload.get("query", {}).get("pages", {})
+    if not isinstance(pages, dict):
+        return ""
+
+    for page_id, page_data in pages.items():
+        if str(page_id) == "-1" or not isinstance(page_data, dict):
+            continue
+        extract = str(page_data.get("extract", "")).strip()
+        if len(extract) >= 80:
+            return extract[:max_chars]
+
+    return ""
+
+
 async def _call_modal(path: str, payload: Dict[str, Any]) -> Tuple[Dict[str, Any], float]:
     base_url = settings.EXAMLOOM_LLM_URL.rstrip("/")
     url = f"{base_url}{path}"
@@ -124,25 +223,44 @@ async def generate_quiz_questions(
 ) -> Tuple[List[Dict[str, Any]], float]:
     """
     Generate up to ``count`` (1-15) MCQs via Modal ``/v1/generate-mcq``.
-    Long study text is chunked into ~2,000-char chunks and queried in batches of 3-5.
+    - Uses Wikipedia mini-RAG when generating from a topic without study_text.
+    - Chunks long study text into ~2,000-char chunks in batches of 3-5.
+    - Deduplicates near-identical prompts (SequenceMatcher > 0.75) + 1 extra top-up call if short.
+    - Shuffles A-D options and remaps correct_option to eliminate Option-A bias.
     """
     target_count = max(1, min(int(count), 15))
     clean_topic = (topic or "").strip() or "General Knowledge"
-    chunks = chunk_study_text(study_text, max_chars=2000)
+    req_difficulty = difficulty.strip().lower()
+    if req_difficulty not in {"easy", "medium", "hard", "mixed"}:
+        req_difficulty = "medium"
 
+    effective_text = (study_text or "").strip()
+    if not effective_text and topic and topic.strip():
+        wiki_extract = await fetch_wikipedia_extract(topic.strip(), max_chars=2200)
+        if wiki_extract:
+            effective_text = wiki_extract
+
+    chunks = chunk_study_text(effective_text, max_chars=2000)
     if not chunks:
-        # Topic-only generation
         chunks = [f"Create exam-grade multiple-choice questions on the topic: {clean_topic}."]
 
     collected: List[Dict[str, Any]] = []
-    seen_prompts: set[str] = set()
+    accepted_prompts: List[str] = []
     total_latency = 0.0
+    had_duplicates = False
 
-    # Determine batch calls (max 5 questions per Modal call, bounded attempts)
-    max_calls = max(len(chunks), (target_count + 2) // 3) + 2
+    base_calls = max(len(chunks), (target_count + 2) // 3)
+    max_calls = base_calls
     call_idx = 0
 
-    while len(collected) < target_count and call_idx < max_calls:
+    while len(collected) < target_count:
+        if call_idx >= max_calls:
+            # Allow 1 extra top-up call if near-duplicate filtering or partial batch left us short
+            if call_idx == base_calls and (had_duplicates or len(collected) < target_count):
+                max_calls += 1
+            else:
+                break
+
         chunk_text = chunks[call_idx % len(chunks)]
         remaining = target_count - len(collected)
         if remaining <= 5:
@@ -158,7 +276,7 @@ async def generate_quiz_questions(
                 "study_text": chunk_text,
                 "topic": clean_topic,
                 "count": batch_count,
-                "difficulty": difficulty,
+                "difficulty": req_difficulty,
             },
         )
         total_latency += latency
@@ -172,13 +290,21 @@ async def generate_quiz_questions(
             if not prompt or len(options) < 2:
                 continue
 
-            norm_key = prompt.lower()
-            if norm_key in seen_prompts:
+            if is_near_duplicate(prompt, accepted_prompts, threshold=0.75):
+                had_duplicates = True
                 continue
-            seen_prompts.add(norm_key)
+            accepted_prompts.append(prompt)
 
             correct = _normalize_correct_option(raw_q.get("correct_option"))
-            collected.append(
+            model_diff = str(raw_q.get("difficulty") or "").strip().lower()
+            if req_difficulty in {"easy", "medium", "hard"}:
+                final_diff = req_difficulty
+            elif model_diff in {"easy", "medium", "hard"}:
+                final_diff = model_diff
+            else:
+                final_diff = "medium"
+
+            item = shuffle_mcq_options(
                 {
                     "q_index": len(collected) + 1,
                     "prompt_text": prompt,
@@ -190,10 +316,11 @@ async def generate_quiz_questions(
                         else None
                     ),
                     "topic_tag": str(raw_q.get("topic_tag") or clean_topic).strip(),
-                    "difficulty": str(raw_q.get("difficulty") or difficulty).strip(),
+                    "difficulty": final_diff,
                     "key_source": "ai" if correct else None,
                 }
             )
+            collected.append(item)
             if len(collected) >= target_count:
                 break
 
@@ -239,16 +366,19 @@ async def generate_variant(
             "topic_tag": topic_tag or "General",
         },
     )
-    return {
-        "prompt_text": str(data.get("prompt_text", "")).strip(),
-        "options": _normalize_options(data.get("options")),
-        "correct_option": _normalize_correct_option(data.get("correct_option")),
-        "explanation": (
-            str(data.get("explanation")).strip() if data.get("explanation") else None
-        ),
-        "topic_tag": str(data.get("topic_tag") or topic_tag or "General").strip(),
-        "difficulty": str(data.get("difficulty") or "medium").strip(),
-    }, round(latency, 3)
+    variant = shuffle_mcq_options(
+        {
+            "prompt_text": str(data.get("prompt_text", "")).strip(),
+            "options": _normalize_options(data.get("options")),
+            "correct_option": _normalize_correct_option(data.get("correct_option")),
+            "explanation": (
+                str(data.get("explanation")).strip() if data.get("explanation") else None
+            ),
+            "topic_tag": str(data.get("topic_tag") or topic_tag or "General").strip(),
+            "difficulty": str(data.get("difficulty") or "medium").strip().lower(),
+        }
+    )
+    return variant, round(latency, 3)
 
 
 async def generate_distractors(

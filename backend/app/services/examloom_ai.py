@@ -1,4 +1,4 @@
-"""Async HTTP client for the custom ExamLoom-1.5B Modal inference API."""
+"""Async HTTP client for the custom ExamLoom-1.5B HF Space / Modal inference API."""
 
 import difflib
 import random
@@ -16,6 +16,9 @@ def _build_headers() -> Dict[str, str]:
     api_key = settings.EXAMLOOM_API_KEY.strip()
     if api_key:
         headers["X-API-Key"] = api_key
+    hf_token = settings.HF_TOKEN.strip()
+    if hf_token:
+        headers["Authorization"] = f"Bearer {hf_token}"
     return headers
 
 

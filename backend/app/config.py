@@ -15,10 +15,9 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = "examloom-dev-secret-change-in-production"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
-    EXAMLOOM_LLM_URL: str = (
-        "https://darkrazz--examloom-1-5b-api-examloomservice-web-app.us-east.modal.run"
-    )
+    EXAMLOOM_LLM_URL: str = "https://darkrazz-examloom-1-5b-api.hf.space"
     EXAMLOOM_API_KEY: str = ""
+    HF_TOKEN: str = ""
     CORS_ORIGINS: Annotated[List[str], NoDecode] = [
         "http://localhost:5173",
         "http://127.0.0.1:5173",

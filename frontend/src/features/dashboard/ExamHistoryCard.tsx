@@ -48,8 +48,20 @@ export const ExamHistoryCard: React.FC<ExamHistoryCardProps> = ({
             DOCX
           </Badge>
         );
+      case 'ai':
+        return (
+          <Badge variant="info" className="gap-1">
+            <FileCheck2 className="w-3 h-3 text-[#FF6B00]" />
+            AI QUIZ
+          </Badge>
+        );
       default:
-        return null;
+        return (
+          <Badge variant="outline" className="uppercase gap-1">
+            <FileText className="w-3 h-3 text-[#78716C]" />
+            {exam.source_type}
+          </Badge>
+        );
     }
   };
 

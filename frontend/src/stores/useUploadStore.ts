@@ -7,10 +7,11 @@ interface UploadState {
   isUploading: boolean;
   parseStep: 'idle' | 'uploading' | 'extracting' | 'detecting_keys' | 'completed' | 'error';
   errorMessage: string | null;
-  
+
   setCurrentExam: (exam: Exam) => void;
   setQuestions: (questions: Question[]) => void;
-  updateQuestionAnswer: (questionId: string, correctOption: string) => void;
+  updateQuestionAnswer: (questionId: string, correctOption: string, keySource?: string) => void;
+  updateQuestionExplanation: (questionId: string, explanation: string) => void;
   updateQuestionText: (questionId: string, promptText: string) => void;
   updateOptionText: (questionId: string, optKey: string, text: string) => void;
   setParseStep: (step: UploadState['parseStep']) => void;
@@ -37,12 +38,19 @@ export const useUploadStore = create<UploadState>((set) => ({
 
   setQuestions: (questions) => set({ questions }),
 
-  updateQuestionAnswer: (questionId, correctOption) =>
+  updateQuestionAnswer: (questionId, correctOption, keySource = 'manual') =>
     set((state) => ({
       questions: state.questions.map((q) =>
         q.id === questionId
-          ? { ...q, correct_option: correctOption.toUpperCase(), key_source: 'manual' }
+          ? { ...q, correct_option: correctOption.toUpperCase(), key_source: keySource }
           : q
+      ),
+    })),
+
+  updateQuestionExplanation: (questionId, explanation) =>
+    set((state) => ({
+      questions: state.questions.map((q) =>
+        q.id === questionId ? { ...q, explanation } : q
       ),
     })),
 

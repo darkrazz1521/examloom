@@ -1,11 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Upload, Sparkles, PenTool } from 'lucide-react';
 import { useUploadStore } from '../../stores/useUploadStore';
 import { UploadDropzone } from './UploadDropzone';
 import { ParseStepper } from './ParseStepper';
 import { QuestionPreview } from './QuestionPreview';
+import { AiQuizGenerator } from './AiQuizGenerator';
+import { ManualQuizBuilder } from './ManualQuizBuilder';
 import { api } from '../../lib/apiClient';
+import { panelSpring } from '../../lib/motionPresets';
+
+type StudioTab = 'import' | 'ai' | 'manual';
 
 export const UploadStudio: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<StudioTab>('import');
+
   const {
     currentExam,
     isUploading,
@@ -44,32 +53,75 @@ export const UploadStudio: React.FC = () => {
     }
   };
 
+  const tabs: Array<{
+    id: StudioTab;
+    label: string;
+    mobileLabel: string;
+    icon: React.FC<{ className?: string }>;
+  }> = [
+    { id: 'import', label: 'Import File', mobileLabel: 'Import', icon: Upload },
+    { id: 'ai', label: 'AI Quiz Generator', mobileLabel: 'AI Quiz', icon: Sparkles },
+    { id: 'manual', label: 'Manual Builder', mobileLabel: 'Manual', icon: PenTool },
+  ];
+
   return (
     <div className="space-y-8 pb-16">
       {/* Page Header */}
-      <div className="text-center max-w-xl mx-auto space-y-2">
+      <div className="text-center max-w-2xl mx-auto space-y-3">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1C1917] tracking-tight">
-          Upload &amp; Parse Studio
+          Quiz Creation &amp; Upload Studio
         </h1>
         <p className="text-sm text-[#57534E]">
-          Upload your question bank to automatically extract questions, options, and embedded answer keys.
+          Import existing exam papers, generate custom MCQs with ExamLoom AI, or build questions manually.
         </p>
+
+        {/* Studio Mode Tabs */}
+        <div className="inline-grid grid-cols-3 gap-1 p-1.5 rounded-2xl bg-[#FFF1E6] border border-[#F3E6DC] max-w-xl w-full mt-2">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex items-center justify-center gap-1.5 px-2 sm:px-4 min-h-10 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer z-10 ${
+                  isSelected ? 'text-[#EA580C]' : 'text-[#57534E] hover:text-[#1C1917]'
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId="studio-tab-pill"
+                    transition={panelSpring}
+                    className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Dropzone */}
-      <UploadDropzone
-        onFileSelect={handleFileSelect}
-        isLoading={isUploading}
-      />
+      {activeTab === 'import' && (
+        <div className="space-y-6">
+          <UploadDropzone
+            onFileSelect={handleFileSelect}
+            isLoading={isUploading}
+          />
+          <ParseStepper
+            currentStage={parseStep}
+            errorMessage={errorMessage}
+          />
+          {currentExam && parseStep === 'completed' && <QuestionPreview />}
+        </div>
+      )}
 
-      {/* Live Stepper */}
-      <ParseStepper
-        currentStage={parseStep}
-        errorMessage={errorMessage}
-      />
+      {activeTab === 'ai' && <AiQuizGenerator />}
 
-      {/* Editable Questions Preview */}
-      {currentExam && parseStep === 'completed' && <QuestionPreview />}
+      {activeTab === 'manual' && <ManualQuizBuilder />}
     </div>
   );
 };

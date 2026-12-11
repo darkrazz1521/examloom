@@ -1,4 +1,4 @@
-"""Uploads and parsing router (MongoDB + user-scoped)."""
+"""Uploads and parsing router (MongoDB + user-scoped + AI clean-parse fallback)."""
 
 import os
 import uuid
@@ -9,14 +9,17 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.database import get_database
 from app.models.exam import SourceType
+from app.parsers import parse_mcq_text
 from app.parsers.answer_detector import detect_answers
 from app.parsers.csv_parser import parse_csv
 from app.parsers.docx_parser import extract_raw_text as docx_raw_text
 from app.parsers.docx_parser import parse_docx
 from app.parsers.pdf_parser import extract_raw_text as pdf_raw_text
 from app.parsers.pdf_parser import parse_pdf
+from app.parsers.text_extractor import extract_pptx_text, extract_txt_text
 from app.schemas.exam import ExamDetailResponse
 from app.services.auth import get_current_user
+from app.services.examloom_ai import clean_parse_fallback_blocks
 
 router = APIRouter(prefix="/uploads", tags=["Uploads"])
 
@@ -30,18 +33,18 @@ async def parse_upload(
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     """
-    Accepts multipart file (PDF/CSV/DOCX), validates header magic bytes,
-    runs parsing pipeline + 4-tier answer detection, saves the exam and
-    embedded questions scoped to the authenticated user in MongoDB, and
-    returns the full exam with questions.
+    Accepts multipart file (PDF/CSV/DOCX/PPTX/TXT), validates header magic bytes,
+    runs regex parsing pipeline + 4-tier answer detection (falling back to Modal
+    /v1/clean-parse when regex yields no structured questions), saves the exam
+    and embedded questions scoped to the user in MongoDB, and returns full exam.
     """
     filename = file.filename or "uploaded_exam"
     ext = os.path.splitext(filename)[1].lower().lstrip(".")
 
-    if ext not in ["pdf", "csv", "docx"]:
+    if ext not in ["pdf", "csv", "docx", "pptx", "txt"]:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported file format. Please upload a .pdf, .csv, or .docx file.",
+            detail="Unsupported file format. Please upload a .pdf, .csv, .docx, .pptx, or .txt file.",
         )
 
     content = await file.read()
@@ -54,10 +57,10 @@ async def parse_upload(
             status_code=400,
             detail="Corrupted or invalid PDF file (magic bytes mismatch).",
         )
-    elif ext == "docx" and not content.startswith(b"PK\x03\x04"):
+    elif ext in ("docx", "pptx") and not content.startswith(b"PK\x03\x04"):
         raise HTTPException(
             status_code=400,
-            detail="Corrupted or invalid DOCX file (magic bytes mismatch).",
+            detail=f"Corrupted or invalid .{ext.upper()} file (magic bytes mismatch).",
         )
 
     # Ingestion per format
@@ -74,18 +77,30 @@ async def parse_upload(
         elif ext == "pdf":
             raw_text = pdf_raw_text(content)
             parsed_questions = parse_pdf(content)
+        elif ext == "pptx":
+            raw_text = extract_pptx_text(content)
+            parsed_questions = parse_mcq_text(raw_text)
+        elif ext == "txt":
+            raw_text = extract_txt_text(content)
+            parsed_questions = parse_mcq_text(raw_text)
     except Exception as e:
         raise HTTPException(
             status_code=422, detail=f"Failed to extract content from file: {str(e)}"
         ) from e
 
-    if not parsed_questions:
+    # Apply 4-tier answer detection on regex results first
+    if parsed_questions:
+        processed_questions = detect_answers(parsed_questions, raw_text=raw_text)
+    elif raw_text.strip():
+        # Smart AI fallback for messy / unstructured MCQ text
+        processed_questions = await clean_parse_fallback_blocks(raw_text)
+    else:
+        processed_questions = []
+
+    if not processed_questions:
         raise HTTPException(
             status_code=422, detail="No questions could be detected in the uploaded file."
         )
-
-    # Apply 4-tier answer detection
-    processed_questions = detect_answers(parsed_questions, raw_text=raw_text)
 
     # Derive exam title from filename
     title = os.path.splitext(filename)[0].replace("_", " ").replace("-", " ").title()

@@ -1,12 +1,16 @@
 """Exams management router (MongoDB + user-scoped)."""
 
+import uuid
+from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.database import get_database
+from app.models.exam import SourceType
 from app.schemas.exam import (
+    ExamCreate,
     ExamDetailResponse,
     ExamResponse,
     QuestionResponse,
@@ -15,6 +19,71 @@ from app.schemas.exam import (
 from app.services.auth import get_current_user
 
 router = APIRouter(prefix="/exams", tags=["Exams"])
+
+
+@router.post("", response_model=ExamDetailResponse, status_code=status.HTTP_201_CREATED)
+async def create_exam(
+    payload: ExamCreate,
+    current_user: dict = Depends(get_current_user),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    """Save an AI-generated or manually authored quiz directly to the user's Exam Library."""
+    clean_title = payload.title.strip()
+    if not clean_title:
+        raise HTTPException(status_code=400, detail="Exam title cannot be empty.")
+    if not payload.questions:
+        raise HTTPException(status_code=400, detail="Exam must contain at least 1 question.")
+
+    try:
+        source_type = SourceType(payload.source_type.lower())
+    except ValueError:
+        source_type = SourceType.manual
+
+    exam_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
+
+    questions_docs = []
+    for idx, q in enumerate(payload.questions, start=1):
+        cleaned_corr = (
+            q.correct_option.upper().strip()
+            if q.correct_option and q.correct_option.strip()
+            else None
+        )
+        questions_docs.append(
+            {
+                "id": str(uuid.uuid4()),
+                "exam_id": exam_id,
+                "q_index": idx,
+                "prompt_text": q.prompt_text.strip(),
+                "options_json": q.options_json,
+                "correct_option": cleaned_corr,
+                "key_source": q.key_source or ("manual" if cleaned_corr else None),
+                "explanation": q.explanation,
+            }
+        )
+
+    has_any_key = any(bool(q["correct_option"]) for q in questions_docs)
+    exam_doc = {
+        "_id": exam_id,
+        "user_id": current_user["id"],
+        "title": clean_title,
+        "source_type": source_type.value,
+        "has_answer_key": has_any_key,
+        "total_questions": len(questions_docs),
+        "created_at": now,
+        "questions": questions_docs,
+    }
+    await db["exams"].insert_one(exam_doc)
+
+    return ExamDetailResponse(
+        id=exam_id,
+        title=clean_title,
+        source_type=source_type.value,
+        has_answer_key=has_any_key,
+        total_questions=len(questions_docs),
+        created_at=now,
+        questions=questions_docs,
+    )
 
 
 @router.get("", response_model=List[ExamResponse])

@@ -10,7 +10,9 @@ email-validator
 pydantic
 pydantic-settings
 python-multipart
+httpx
 pymupdf
 pdfplumber
 python-docx
+python-pptx
 pandas

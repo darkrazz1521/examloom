@@ -103,7 +103,7 @@ export const ReportDashboard: React.FC = () => {
       />
 
       {/* Detailed Question Review with Side-by-Side Diffs */}
-      <QuestionReview questions={report.questions} />
+      <QuestionReview questions={report.questions} examTitle={report.exam_title} />
     </div>
   );
 };

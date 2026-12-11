@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import close_mongo_connection, connect_to_mongo
+from app.routers.ai import router as ai_router
 from app.routers.auth import router as auth_router
 from app.routers.uploads import router as uploads_router
 from app.routers.exams import router as exams_router
@@ -21,8 +22,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ExamLoom API",
-    description="High-performance backend for automated MCQ testing, document parsing, and diagnostic grading.",
-    version="2.0.0",
+    description="High-performance backend for automated MCQ testing, AI generation, document parsing, and diagnostic grading.",
+    version="2.1.0",
     lifespan=lifespan,
 )
 
@@ -40,6 +41,10 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(uploads_router, prefix="/api/v1")
 app.include_router(exams_router, prefix="/api/v1")
 app.include_router(attempts_router, prefix="/api/v1")
+
+# Register AI routes at /api/ai (and /api/v1/ai alias)
+app.include_router(ai_router, prefix="/api/ai")
+app.include_router(ai_router, prefix="/api/v1/ai", include_in_schema=False)
 
 
 @app.api_route("/api/v1/health", methods=["GET", "HEAD"], tags=["Health"])

@@ -8,20 +8,40 @@ import {
   X,
   FileQuestion,
   Lightbulb,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
+import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
+import { api } from '../../lib/apiClient';
 import { panelSpring } from '../../lib/motionPresets';
-import type { QuestionReportItem } from '../../types/exam.types';
+import type {
+  QuestionReportItem,
+  SolveExplainResponse,
+  VariantMcqResponse,
+} from '../../types/exam.types';
 
 interface QuestionReviewProps {
   questions: QuestionReportItem[];
+  examTitle?: string;
 }
 
 type ReviewFilter = 'all' | 'wrong' | 'correct' | 'skipped';
 
-export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => {
+export const QuestionReview: React.FC<QuestionReviewProps> = ({
+  questions,
+  examTitle = 'General',
+}) => {
   const [filter, setFilter] = useState<ReviewFilter>('all');
+
+  const [explainMap, setExplainMap] = useState<Record<string, SolveExplainResponse>>({});
+  const [explainLoadingId, setExplainLoadingId] = useState<string | null>(null);
+
+  const [variantMap, setVariantMap] = useState<Record<string, VariantMcqResponse>>({});
+  const [variantLoadingId, setVariantLoadingId] = useState<string | null>(null);
+  const [variantAnswers, setVariantAnswers] = useState<Record<string, string>>({});
+  const [aiErrorMap, setAiErrorMap] = useState<Record<string, string>>({});
 
   const filteredQuestions = questions.filter((q) => {
     if (filter === 'wrong') return q.verdict === 'WRONG';
@@ -36,6 +56,69 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
   const skippedCount = questions.filter(
     (q) => q.verdict === 'UNATTEMPTED' || q.verdict === 'UNGRADED'
   ).length;
+
+  const handleExplainMistake = async (q: QuestionReportItem) => {
+    const qid = q.question_id;
+    setAiErrorMap((prev) => {
+      const next = { ...prev };
+      delete next[qid];
+      return next;
+    });
+    setExplainLoadingId(qid);
+    try {
+      const res = await api.solveExplain({
+        prompt_text: q.prompt_text,
+        options: q.options_json,
+        topic_tag: examTitle,
+        selected_option: q.selected_option,
+      });
+      setExplainMap((prev) => ({ ...prev, [qid]: res }));
+    } catch (err: any) {
+      console.error('Failed to explain mistake:', err);
+      setAiErrorMap((prev) => ({
+        ...prev,
+        [qid]:
+          err?.response?.data?.detail ||
+          'Could not generate mistake explanation right now.',
+      }));
+    } finally {
+      setExplainLoadingId(null);
+    }
+  };
+
+  const handlePracticeVariant = async (q: QuestionReportItem) => {
+    const qid = q.question_id;
+    setAiErrorMap((prev) => {
+      const next = { ...prev };
+      delete next[qid];
+      return next;
+    });
+    setVariantLoadingId(qid);
+    try {
+      const res = await api.generateVariant({
+        prompt_text: q.prompt_text,
+        options: q.options_json,
+        correct_option: q.correct_option || 'A',
+        topic_tag: examTitle,
+      });
+      setVariantMap((prev) => ({ ...prev, [qid]: res }));
+      setVariantAnswers((prev) => {
+        const next = { ...prev };
+        delete next[qid];
+        return next;
+      });
+    } catch (err: any) {
+      console.error('Failed to generate variant:', err);
+      setAiErrorMap((prev) => ({
+        ...prev,
+        [qid]:
+          err?.response?.data?.detail ||
+          'Could not generate a practice variant right now.',
+      }));
+    } finally {
+      setVariantLoadingId(null);
+    }
+  };
 
   const filterTabs: Array<{
     id: ReviewFilter;
@@ -72,7 +155,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
             Question-by-Question Review
           </h3>
           <p className="text-xs text-[#78716C]">
-            Compare your selections against verified answer keys
+            Compare your selections against verified keys &amp; practice AI variants on mistakes
           </p>
         </div>
 
@@ -143,6 +226,10 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
           {filteredQuestions.map((q) => {
             const options = q.options_json || {};
             const optionKeys = Object.keys(options).sort();
+            const aiExplain = explainMap[q.question_id];
+            const aiVariant = variantMap[q.question_id];
+            const variantChoice = variantAnswers[q.question_id];
+            const aiError = aiErrorMap[q.question_id];
 
             return (
               <motion.div
@@ -261,7 +348,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                       })}
                     </div>
 
-                    {/* Explanation Block */}
+                    {/* Stored Explanation Block */}
                     {q.explanation && (
                       <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF1E6] border border-[#FDBA74]/60 text-xs text-[#57534E] flex items-start gap-2.5">
                         <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
@@ -272,6 +359,141 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({ questions }) => 
                           {q.explanation}
                         </div>
                       </div>
+                    )}
+
+                    {/* AI Mistake Review Buttons on Wrong Answers */}
+                    {q.verdict === 'WRONG' && (
+                      <div className="mt-4 pt-4 border-t border-[#F3E6DC] flex flex-wrap items-center gap-2.5 no-print">
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          isLoading={explainLoadingId === q.question_id}
+                          onClick={() => void handleExplainMistake(q)}
+                          className="rounded-full gap-1.5"
+                        >
+                          <Lightbulb className="w-3.5 h-3.5" />
+                          💡 Explain My Mistake
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          isLoading={variantLoadingId === q.question_id}
+                          onClick={() => void handlePracticeVariant(q)}
+                          className="rounded-full gap-1.5"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5 text-[#FF6B00]" />
+                          🔄 Practice Similar Variant
+                        </Button>
+                      </div>
+                    )}
+
+                    {aiError && (
+                      <div className="mt-3 p-3 rounded-xl bg-[#FFE4E6] border border-rose-200 text-[#E11D48] text-xs font-semibold">
+                        {aiError}
+                      </div>
+                    )}
+
+                    {/* Inline ExamLoom AI Mistake Breakdown */}
+                    {aiExplain && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={panelSpring}
+                        className="mt-4 p-4 rounded-2xl bg-linear-to-r from-[#FFF1E6] to-[#FFFBF7] border border-[#FDBA74]/80 space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            ExamLoom AI Mistake Breakdown
+                          </span>
+                          {aiExplain.correct_option && (
+                            <Badge variant="success">
+                              Verified Key: {aiExplain.correct_option}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm text-[#1C1917] leading-relaxed">
+                          {aiExplain.explanation}
+                        </p>
+                      </motion.div>
+                    )}
+
+                    {/* Inline Interactive Practice Variant Card */}
+                    {aiVariant && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={panelSpring}
+                        className="mt-4 p-4 sm:p-5 rounded-2xl bg-white border-2 border-[#FDBA74] shadow-[0_8px_24px_rgba(249,115,22,0.10)] space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            Practice Similar Variant
+                          </span>
+                          {aiVariant.difficulty && (
+                            <Badge variant="info" className="capitalize">
+                              {aiVariant.difficulty}
+                            </Badge>
+                          )}
+                        </div>
+
+                        <p className="text-sm font-semibold text-[#1C1917] leading-relaxed">
+                          {aiVariant.prompt_text}
+                        </p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {(['A', 'B', 'C', 'D'] as const)
+                            .filter((k) => k in (aiVariant.options || {}))
+                            .map((optKey) => {
+                              const picked = variantChoice === optKey;
+                              const isVariantCorrect =
+                                aiVariant.correct_option?.toUpperCase() === optKey;
+                              const revealed = Boolean(variantChoice);
+
+                              let cls =
+                                'bg-[#FFFBF7] border-[#F3E6DC] text-[#1C1917] hover:border-[#FDBA74]';
+                              if (revealed && isVariantCorrect) {
+                                cls =
+                                  'bg-[#DCFCE7] border-[#16A34A] text-[#14532D] font-semibold';
+                              } else if (revealed && picked && !isVariantCorrect) {
+                                cls =
+                                  'bg-[#FFE4E6] border-[#E11D48] text-[#881337] font-semibold';
+                              }
+
+                              return (
+                                <button
+                                  key={optKey}
+                                  type="button"
+                                  onClick={() =>
+                                    setVariantAnswers((prev) => ({
+                                      ...prev,
+                                      [q.question_id]: optKey,
+                                    }))
+                                  }
+                                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${cls}`}
+                                >
+                                  <span className="w-6 h-6 rounded-lg bg-white border border-[#F3E6DC] font-bold text-xs flex items-center justify-center shrink-0">
+                                    {optKey}
+                                  </span>
+                                  <span className="flex-1 break-words">
+                                    {aiVariant.options[optKey]}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                        </div>
+
+                        {variantChoice && aiVariant.explanation && (
+                          <div className="p-3 rounded-xl bg-[#FFF1E6]/80 border border-[#F3E6DC] text-xs text-[#57534E] flex items-start gap-2">
+                            <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                            <span>{aiVariant.explanation}</span>
+                          </div>
+                        )}
+                      </motion.div>
                     )}
                   </CardContent>
                 </Card>

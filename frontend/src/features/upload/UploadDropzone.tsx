@@ -32,7 +32,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
         if (rej.file.size > 20 * 1024 * 1024) {
           setDragError('File exceeds 20 MB size limit.');
         } else {
-          setDragError('Only .pdf, .csv, and .docx files are supported.');
+          setDragError('Only .pdf, .csv, .docx, .pptx, and .txt files are supported.');
         }
         return;
       }
@@ -54,6 +54,10 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document': [
         '.docx',
       ],
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': [
+        '.pptx',
+      ],
+      'text/plain': ['.txt'],
     },
     maxSize: 20 * 1024 * 1024,
     multiple: false,
@@ -98,7 +102,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
           <h3 className="text-lg font-bold text-[#1C1917] mb-1 text-center">
             {isDragActive
               ? 'Drop the exam document here'
-              : 'Upload Test Document (PDF, CSV, DOCX)'}
+              : 'Upload Test Document (PDF, CSV, DOCX, PPTX, TXT)'}
           </h3>
           <p className="text-sm text-[#57534E] mb-6 text-center max-w-sm">
             Drag &amp; drop your question bank here, or click to browse. Max size 20 MB.

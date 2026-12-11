@@ -1,4 +1,6 @@
-export type SourceType = 'pdf' | 'csv' | 'docx';
+export type SourceType = 'pdf' | 'csv' | 'docx' | 'pptx' | 'txt' | 'ai' | 'manual';
+
+export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'mixed';
 
 export interface UserProfile {
   id: string;
@@ -39,6 +41,73 @@ export interface Exam {
   total_questions: number;
   created_at: string;
   questions?: Question[];
+}
+
+export interface ExamCreateQuestion {
+  q_index: number;
+  prompt_text: string;
+  options_json: Record<string, string>;
+  correct_option: string | null;
+  key_source?: string | null;
+  explanation?: string | null;
+}
+
+export interface ExamCreatePayload {
+  title: string;
+  source_type: SourceType;
+  questions: ExamCreateQuestion[];
+}
+
+export interface GeneratedQuestion {
+  q_index: number;
+  prompt_text: string;
+  options_json: Record<string, string>;
+  correct_option: string | null;
+  explanation: string | null;
+  topic_tag?: string | null;
+  difficulty?: string | null;
+  key_source?: string | null;
+}
+
+export interface GenerateQuizResponse {
+  title: string;
+  topic: string;
+  difficulty: string;
+  total_questions: number;
+  questions: GeneratedQuestion[];
+  latency_sec: number;
+}
+
+export interface SolveExplainResponse {
+  correct_option: string | null;
+  explanation: string;
+  topic_tag: string | null;
+  latency_sec: number;
+}
+
+export interface VariantMcqResponse {
+  prompt_text: string;
+  options: Record<string, string>;
+  correct_option: string | null;
+  explanation: string | null;
+  topic_tag: string | null;
+  difficulty: string | null;
+  latency_sec: number;
+}
+
+export interface DistractorsResponse {
+  distractors: string[];
+  latency_sec: number;
+}
+
+export interface CleanParseResponse {
+  prompt_text: string;
+  options: Record<string, string>;
+  correct_option: string | null;
+  explanation: string | null;
+  topic_tag: string | null;
+  difficulty: string | null;
+  latency_sec: number;
 }
 
 export interface QuestionUpdate {

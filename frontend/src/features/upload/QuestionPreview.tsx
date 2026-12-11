@@ -8,6 +8,8 @@ import {
   Save,
   Edit2,
   Check,
+  Lightbulb,
+  Bot,
 } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -23,17 +25,28 @@ import type { QuestionUpdate } from '../../types/exam.types';
 
 export const QuestionPreview: React.FC = () => {
   const navigate = useNavigate();
-  const { currentExam, questions, updateQuestionAnswer, updateQuestionText, updateOptionText } =
-    useUploadStore();
+  const {
+    currentExam,
+    questions,
+    setQuestions,
+    updateQuestionAnswer,
+    updateQuestionText,
+    updateOptionText,
+  } = useUploadStore();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [isAutoSolving, setIsAutoSolving] = useState(false);
+  const [autoSolveStatus, setAutoSolveStatus] = useState<string | null>(null);
 
   if (!currentExam || questions.length === 0) return null;
 
   const totalQuestions = questions.length;
   const detectedKeys = questions.filter((q) => !!q.correct_option).length;
   const missingKeys = totalQuestions - detectedKeys;
+  const missingKeyOrExplanationCount = questions.filter(
+    (q) => !q.correct_option || !q.explanation
+  ).length;
 
   const handleSaveEdits = async () => {
     setIsSaving(true);
@@ -56,6 +69,54 @@ export const QuestionPreview: React.FC = () => {
     } finally {
       setIsSaving(false);
       setEditingId(null);
+    }
+  };
+
+  const handleAutoSolveMissing = async () => {
+    const targets = questions.filter((q) => !q.correct_option || !q.explanation);
+    if (targets.length === 0) return;
+
+    setIsAutoSolving(true);
+    setAutoSolveStatus(null);
+    let updatedList = [...questions];
+    let solvedCount = 0;
+
+    try {
+      for (const target of targets) {
+        const res = await api.solveExplain({
+          prompt_text: target.prompt_text,
+          options: target.options_json,
+          topic_tag: currentExam.title,
+        });
+
+        updatedList = updatedList.map((item) => {
+          if (item.id !== target.id) return item;
+          return {
+            ...item,
+            correct_option: item.correct_option || res.correct_option || null,
+            key_source: item.correct_option ? item.key_source : 'ai',
+            explanation: item.explanation || res.explanation || null,
+          };
+        });
+        solvedCount += 1;
+        setQuestions(updatedList);
+      }
+
+      const updates: QuestionUpdate[] = updatedList.map((q) => ({
+        id: q.id,
+        prompt_text: q.prompt_text,
+        options_json: q.options_json,
+        correct_option: q.correct_option,
+        key_source: q.key_source || 'ai',
+        explanation: q.explanation,
+      }));
+      await api.updateQuestions(currentExam.id, updates);
+      setAutoSolveStatus(`Auto-solved & explained ${solvedCount} question(s) via ExamLoom AI.`);
+    } catch (err) {
+      console.error('Auto-solve failed:', err);
+      setAutoSolveStatus('Some questions could not be auto-solved. Check connection and retry.');
+    } finally {
+      setIsAutoSolving(false);
     }
   };
 
@@ -93,7 +154,20 @@ export const QuestionPreview: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          {missingKeyOrExplanationCount > 0 && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={handleAutoSolveMissing}
+              isLoading={isAutoSolving}
+              className="w-full sm:w-auto rounded-full min-h-10 gap-1.5"
+            >
+              <Bot className="w-4 h-4" />
+              🤖 Auto-Solve Missing Keys
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="md"
@@ -140,13 +214,21 @@ export const QuestionPreview: React.FC = () => {
         </div>
       </div>
 
+      {autoSolveStatus && (
+        <div className="p-3.5 rounded-2xl bg-[#FFF1E6] border border-[#FDBA74] text-[#EA580C] text-xs font-semibold flex items-center gap-2">
+          <Bot className="w-4 h-4 shrink-0" />
+          <span>{autoSolveStatus}</span>
+        </div>
+      )}
+
       {missingKeys > 0 && (
         <div className="p-4 rounded-2xl bg-[#FEF3C7]/85 border border-amber-200 text-[#92400E] text-sm flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-[#D97706] shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold">Review Missing Answer Keys: </span>
-            {missingKeys} questions don&apos;t have detected answers. Click on any option letter
-            (A, B, C, D) below to set the correct key manually before starting the exam.
+            {missingKeys} questions don&apos;t have detected answers. Click any option letter
+            (A, B, C, D) to set the key manually, or use{' '}
+            <span className="font-semibold">🤖 Auto-Solve Missing Keys</span> above.
           </div>
         </div>
       )}
@@ -269,6 +351,16 @@ export const QuestionPreview: React.FC = () => {
                       );
                     })}
                   </div>
+
+                  {q.explanation && (
+                    <div className="mt-3.5 p-3 rounded-xl bg-[#FFF1E6]/75 border border-[#FDBA74]/50 text-xs text-[#57534E] flex items-start gap-2">
+                      <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-[#1C1917]">Explanation:</span>{' '}
+                        {q.explanation}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </motion.div>

@@ -36,6 +36,7 @@ export const ManualQuizBuilder: React.FC = () => {
   const [topicTag, setTopicTag] = useState('General');
   const [questions, setQuestions] = useState<DraftQuestion[]>([createEmptyQuestion()]);
   const [loadingDistractorsIdx, setLoadingDistractorsIdx] = useState<number | null>(null);
+  const [highlightedIdx, setHighlightedIdx] = useState<number | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +83,10 @@ export const ManualQuizBuilder: React.FC = () => {
       });
 
       updateQuestion(idx, { options: nextOptions });
+      setHighlightedIdx(idx);
+      setTimeout(() => {
+        setHighlightedIdx((cur) => (cur === idx ? null : cur));
+      }, 1200);
     } catch (err: any) {
       console.error('Failed to generate distractors:', err);
       setError(
@@ -142,10 +147,10 @@ export const ManualQuizBuilder: React.FC = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
-      <Card className="rounded-3xl">
+      <Card className="rounded-3xl border-orange-100/80">
         <CardContent className="p-5 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] border border-[#FDBA74]/70 text-[#FF6B00] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#FFF1E6] border border-orange-100/80 text-[#FF6B00] flex items-center justify-center">
               <PenTool className="w-5 h-5" />
             </div>
             <div>
@@ -172,7 +177,7 @@ export const ManualQuizBuilder: React.FC = () => {
                 placeholder="e.g. Data Structures Practice Set 1"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 min-h-11 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                className="w-full px-4 min-h-11 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
               />
             </div>
             <div>
@@ -188,7 +193,7 @@ export const ManualQuizBuilder: React.FC = () => {
                 placeholder="e.g. Computer Science"
                 value={topicTag}
                 onChange={(e) => setTopicTag(e.target.value)}
-                className="w-full px-4 min-h-11 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                className="w-full px-4 min-h-11 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
               />
             </div>
           </div>
@@ -207,12 +212,13 @@ export const ManualQuizBuilder: React.FC = () => {
         {questions.map((q, qIdx) => {
           const correctText = q.options[q.correct_option]?.trim() || '';
           const canGenerateDistractors = q.prompt_text.trim().length > 0 && correctText.length > 0;
+          const isHighlighted = highlightedIdx === qIdx;
 
           return (
-            <Card key={qIdx} className="rounded-2xl">
+            <Card key={qIdx} className="rounded-2xl border-orange-100/80">
               <CardContent className="p-5 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#FFF1E6] text-[#EA580C] border border-orange-100/80 font-bold text-xs">
                     Question {qIdx + 1}
                   </span>
 
@@ -257,7 +263,7 @@ export const ManualQuizBuilder: React.FC = () => {
                     onChange={(e) =>
                       updateQuestion(qIdx, { prompt_text: e.target.value })
                     }
-                    className="w-full p-3 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                    className="w-full p-3 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                   />
                 </div>
 
@@ -277,13 +283,17 @@ export const ManualQuizBuilder: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {(['A', 'B', 'C', 'D'] as const).map((optKey) => {
                       const isCorrect = q.correct_option === optKey;
+                      const showAiPulse = isHighlighted && !isCorrect;
+
                       return (
                         <div
                           key={optKey}
-                          className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors ${
+                          className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all duration-700 ${
                             isCorrect
                               ? 'bg-[#DCFCE7]/75 border-[#16A34A]'
-                              : 'bg-[#FFFBF7] border-[#F3E6DC]'
+                              : showAiPulse
+                              ? 'border-orange-400 bg-orange-50/70 ring-2 ring-orange-200'
+                              : 'bg-[#FFFBF7] border-orange-100/80'
                           }`}
                         >
                           <motion.button
@@ -296,7 +306,7 @@ export const ManualQuizBuilder: React.FC = () => {
                             className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer ${
                               isCorrect
                                 ? 'bg-[#16A34A] text-white'
-                                : 'bg-white border border-[#F3E6DC] text-[#57534E] hover:border-[#FDBA74]'
+                                : 'bg-white border border-orange-100/80 text-[#57534E] hover:border-[#FDBA74]'
                             }`}
                             title={`Mark Option ${optKey} as Correct Answer`}
                           >
@@ -332,7 +342,7 @@ export const ManualQuizBuilder: React.FC = () => {
                     onChange={(e) =>
                       updateQuestion(qIdx, { explanation: e.target.value })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-xs text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                    className="w-full px-3 py-2 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-xs text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                   />
                 </div>
               </CardContent>

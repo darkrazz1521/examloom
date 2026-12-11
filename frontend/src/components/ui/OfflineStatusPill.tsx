@@ -3,15 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { WifiOff } from 'lucide-react';
 import { panelSpring } from '../../lib/motionPresets';
 
+const isBrowserOffline = (): boolean =>
+  typeof navigator !== 'undefined' ? !navigator.onLine : false;
+
 export const OfflineStatusPill: React.FC = () => {
-  const [isOffline, setIsOffline] = useState<boolean>(() =>
-    typeof navigator !== 'undefined' ? !navigator.onLine : false
-  );
+  const [isOffline, setIsOffline] = useState<boolean>(isBrowserOffline);
 
   useEffect(() => {
-    if (typeof navigator !== 'undefined') {
-      setIsOffline(!navigator.onLine);
-    }
+    setIsOffline(isBrowserOffline());
 
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
@@ -24,9 +23,11 @@ export const OfflineStatusPill: React.FC = () => {
     };
   }, []);
 
+  const shouldRender = isOffline && isBrowserOffline();
+
   return (
     <AnimatePresence>
-      {isOffline && (
+      {shouldRender && (
         <motion.div
           role="status"
           aria-live="polite"

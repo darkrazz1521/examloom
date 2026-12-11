@@ -11,7 +11,7 @@ export const Card: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
     <div
       className={twMerge(
         clsx(
-          'bg-white rounded-2xl border border-[#F3E6DC] shadow-[0_10px_30px_rgba(249,115,22,0.08)] overflow-hidden',
+          'bg-white rounded-2xl border border-orange-100/80 shadow-[0_10px_30px_rgba(249,115,22,0.08)] overflow-hidden',
           className
         )
       )}

@@ -87,8 +87,19 @@ def _normalize_correct_option(val: Any) -> Optional[str]:
     return None
 
 
-def _normalize_prompt_for_dedup(prompt: str) -> str:
-    return " ".join(re.sub(r"[^a-z0-9\s]", " ", prompt.lower()).split())
+def _normalize_text_key(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9\s]", " ", text.lower()).split())
+
+
+def has_duplicate_options(options: Dict[str, str]) -> bool:
+    """Return True if any two options share identical normalized text."""
+    seen: set[str] = set()
+    for val in options.values():
+        norm = _normalize_text_key(val)
+        if not norm or norm in seen:
+            return True
+        seen.add(norm)
+    return False
 
 
 def is_near_duplicate(
@@ -97,11 +108,11 @@ def is_near_duplicate(
     threshold: float = 0.75,
 ) -> bool:
     """Return True if ``prompt`` closely matches any existing prompt (> threshold)."""
-    norm_new = _normalize_prompt_for_dedup(prompt)
+    norm_new = _normalize_text_key(prompt)
     if not norm_new:
         return False
     for existing in existing_prompts:
-        norm_old = _normalize_prompt_for_dedup(existing)
+        norm_old = _normalize_text_key(existing)
         if norm_new == norm_old:
             return True
         if difflib.SequenceMatcher(None, norm_new, norm_old).ratio() > threshold:
@@ -125,9 +136,7 @@ def shuffle_mcq_options(mcq: Dict[str, Any]) -> Dict[str, Any]:
     items = [(k, options[k]) for k in keys]
     random.shuffle(items)
 
-    shuffled_options = {
-        new_k: text for new_k, (_, text) in zip(keys, items)
-    }
+    shuffled_options = {new_k: text for new_k, (_, text) in zip(keys, items)}
 
     new_correct = orig_correct
     if orig_correct:
@@ -142,47 +151,79 @@ def shuffle_mcq_options(mcq: Dict[str, Any]) -> Dict[str, Any]:
     return updated
 
 
-async def fetch_wikipedia_extract(topic: str, max_chars: int = 2200) -> str:
+async def fetch_wikipedia_extract(topic: str, max_chars: int = 2400) -> str:
     """
-    Fetch a plaintext Wikipedia summary/article extract (~2,200 chars) for topic-only
-    quiz generation via the MediaWiki API, returning empty string gracefully on miss.
+    2-step MediaWiki topic lookup:
+    1) Fuzzy search via ``list=search`` (``srlimit=2``) to resolve natural phrases
+       such as "Operating System Deadlocks" -> "Deadlock (computer science)".
+    2) Fetch plaintext extracts (``exchars=2400``, ``redirects=1``) for top match(es).
     """
     clean_topic = (topic or "").strip()
     if not clean_topic:
         return ""
 
     url = "https://en.wikipedia.org/w/api.php"
-    params = {
-        "action": "query",
-        "prop": "extracts",
-        "explaintext": "1",
-        "exchars": str(max_chars),
-        "redirects": "1",
-        "format": "json",
-        "titles": clean_topic,
-    }
-    headers = {"User-Agent": "ExamLoom/2.1 (https://github.com/darkrazz1521/examloom)"}
+    headers = {"User-Agent": "ExamLoom/2.2 (https://github.com/darkrazz1521/examloom)"}
 
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
-            resp = await client.get(url, params=params, headers=headers)
-            resp.raise_for_status()
-            payload = resp.json()
+            # Step 1: Fuzzy search to resolve canonical Wikipedia article title(s)
+            search_resp = await client.get(
+                url,
+                params={
+                    "action": "query",
+                    "list": "search",
+                    "srsearch": clean_topic,
+                    "srlimit": "2",
+                    "format": "json",
+                },
+                headers=headers,
+            )
+            search_resp.raise_for_status()
+            search_data = search_resp.json()
+            hits = search_data.get("query", {}).get("search", [])
+            titles = [
+                str(item["title"]).strip()
+                for item in hits
+                if isinstance(item, dict) and str(item.get("title", "")).strip()
+            ]
+            if not titles:
+                titles = [clean_topic]
+
+            # Step 2: Fetch plaintext extracts for the top matched article(s)
+            extract_resp = await client.get(
+                url,
+                params={
+                    "action": "query",
+                    "prop": "extracts",
+                    "explaintext": "1",
+                    "exchars": str(max_chars),
+                    "redirects": "1",
+                    "format": "json",
+                    "titles": "|".join(titles[:2]),
+                },
+                headers=headers,
+            )
+            extract_resp.raise_for_status()
+            extract_data = extract_resp.json()
     except Exception:
         return ""
 
-    pages = payload.get("query", {}).get("pages", {})
+    pages = extract_data.get("query", {}).get("pages", {})
     if not isinstance(pages, dict):
         return ""
 
+    extracts: List[str] = []
     for page_id, page_data in pages.items():
         if str(page_id) == "-1" or not isinstance(page_data, dict):
             continue
+        title = str(page_data.get("title", "")).strip()
         extract = str(page_data.get("extract", "")).strip()
         if len(extract) >= 80:
-            return extract[:max_chars]
+            header_prefix = f"{title}:\n" if title else ""
+            extracts.append(f"{header_prefix}{extract[:max_chars]}")
 
-    return ""
+    return "\n\n".join(extracts)
 
 
 async def _call_modal(path: str, payload: Dict[str, Any]) -> Tuple[Dict[str, Any], float]:
@@ -225,10 +266,11 @@ async def generate_quiz_questions(
     difficulty: str = "medium",
 ) -> Tuple[List[Dict[str, Any]], float]:
     """
-    Generate up to ``count`` (1-15) MCQs via Modal ``/v1/generate-mcq``.
-    - Uses Wikipedia mini-RAG when generating from a topic without study_text.
+    Generate ``count`` (1-15) MCQs via ``/v1/generate-mcq``:
+    - Uses 2-step Wikipedia fuzzy search + extract when generating from topic alone.
     - Chunks long study text into ~2,000-char chunks in batches of 3-5.
-    - Deduplicates near-identical prompts (SequenceMatcher > 0.75) + 1 extra top-up call if short.
+    - Rejects MCQs with duplicate A-D options and near-duplicate prompts (> 0.75).
+    - Runs up to 2 top-up batches (varying slice/focus) so requested count is reached.
     - Shuffles A-D options and remaps correct_option to eliminate Option-A bias.
     """
     target_count = max(1, min(int(count), 15))
@@ -239,7 +281,7 @@ async def generate_quiz_questions(
 
     effective_text = (study_text or "").strip()
     if not effective_text and topic and topic.strip():
-        wiki_extract = await fetch_wikipedia_extract(topic.strip(), max_chars=2200)
+        wiki_extract = await fetch_wikipedia_extract(topic.strip(), max_chars=2400)
         if wiki_extract:
             effective_text = wiki_extract
 
@@ -250,21 +292,23 @@ async def generate_quiz_questions(
     collected: List[Dict[str, Any]] = []
     accepted_prompts: List[str] = []
     total_latency = 0.0
-    had_duplicates = False
 
     base_calls = max(len(chunks), (target_count + 2) // 3)
-    max_calls = base_calls
+    max_calls = base_calls + 2  # Allow up to 2 top-up batches if filtering trims count
     call_idx = 0
 
-    while len(collected) < target_count:
-        if call_idx >= max_calls:
-            # Allow 1 extra top-up call if near-duplicate filtering or partial batch left us short
-            if call_idx == base_calls and (had_duplicates or len(collected) < target_count):
-                max_calls += 1
-            else:
-                break
+    focus_hints = [
+        "",
+        "Focus on distinct mechanisms, properties, conditions, and edge cases not covered yet.\n\n",
+        "Focus on practical scenarios, comparisons, and applied principles not covered yet.\n\n",
+    ]
 
+    while len(collected) < target_count and call_idx < max_calls:
         chunk_text = chunks[call_idx % len(chunks)]
+        if call_idx >= base_calls:
+            hint_idx = min(call_idx - base_calls + 1, len(focus_hints) - 1)
+            chunk_text = f"{focus_hints[hint_idx]}{chunk_text}"
+
         remaining = target_count - len(collected)
         if remaining <= 5:
             batch_count = remaining
@@ -290,11 +334,15 @@ async def generate_quiz_questions(
                 continue
             prompt = str(raw_q.get("prompt_text", "")).strip()
             options = _normalize_options(raw_q.get("options") or raw_q.get("options_json"))
-            if not prompt or len(options) < 2:
+            if not prompt or len(options) < 4:
                 continue
 
+            # Reject malformed MCQs with duplicate option texts
+            if has_duplicate_options(options):
+                continue
+
+            # Reject near-duplicate prompts
             if is_near_duplicate(prompt, accepted_prompts, threshold=0.75):
-                had_duplicates = True
                 continue
             accepted_prompts.append(prompt)
 
@@ -422,7 +470,7 @@ async def clean_parse(raw_text: str) -> Tuple[Dict[str, Any], float]:
 async def clean_parse_fallback_blocks(raw_text: str, max_blocks: int = 8) -> List[Dict[str, Any]]:
     """
     Smart fallback when regex MCQ extraction fails on messy/unstructured text.
-    Splits raw text into candidate blocks and runs Modal ``/v1/clean-parse``.
+    Splits raw text into candidate blocks and runs ``/v1/clean-parse``.
     """
     blocks = [b.strip() for b in re.split(r"\n\s*\n+", raw_text.strip()) if len(b.strip()) >= 25]
     if len(blocks) <= 1:

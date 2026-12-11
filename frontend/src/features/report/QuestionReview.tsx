@@ -15,7 +15,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card, CardContent } from '../../components/ui/Card';
 import { api } from '../../lib/apiClient';
-import { panelSpring } from '../../lib/motionPresets';
+import { panelSpring, tapSpring } from '../../lib/motionPresets';
 import type {
   QuestionReportItem,
   SolveExplainResponse,
@@ -149,7 +149,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
   return (
     <div className="w-full space-y-6">
       {/* Review Header & Segmented Filter Pills */}
-      <div className="glass-panel p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-panel p-4 rounded-2xl border-orange-100/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-bold text-base text-[#1C1917]">
             Question-by-Question Review
@@ -160,7 +160,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
         </div>
 
         {/* Sliding layoutId Segmented Control */}
-        <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#FFF1E6] border border-[#F3E6DC] rounded-2xl">
+        <div className="flex flex-wrap items-center gap-1 p-1.5 bg-[#FFF1E6] border border-orange-100/80 rounded-2xl">
           {filterTabs.map((tab) => {
             const isSelected = filter === tab.id;
             return (
@@ -178,7 +178,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                   <motion.span
                     layoutId="report-filter-pill"
                     transition={panelSpring}
-                    className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
+                    className="absolute inset-0 rounded-xl bg-white border border-orange-100/80 shadow-[0_2px_10px_rgba(249,115,22,0.14)] -z-10"
                   />
                 )}
                 {tab.icon}
@@ -190,20 +190,20 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
       </div>
 
       {/* Mini-Map for Instant Jump */}
-      <div className="glass-panel p-4 rounded-2xl">
+      <div className="glass-panel p-4 rounded-2xl border-orange-100/80">
         <span className="text-xs font-semibold text-[#78716C] block mb-2.5">
           Jump to Question:
         </span>
         <div className="flex flex-wrap gap-2">
           {questions.map((q) => {
             let pillBg =
-              'bg-white border border-[#F3E6DC] text-[#57534E] hover:border-[#FDBA74]';
+              'bg-white border border-orange-100/80 text-[#57534E] hover:border-[#FDBA74]';
             if (q.verdict === 'CORRECT')
               pillBg = 'bg-[#16A34A] text-white shadow-[0_2px_8px_rgba(22,163,74,0.22)]';
             else if (q.verdict === 'WRONG')
               pillBg = 'bg-[#E11D48] text-white shadow-[0_2px_8px_rgba(225,29,72,0.22)]';
             else if (q.verdict === 'UNATTEMPTED')
-              pillBg = 'bg-[#FFFBF7] border border-[#F3E6DC] text-[#57534E]';
+              pillBg = 'bg-[#FFFBF7] border border-orange-100/80 text-[#57534E]';
             else if (q.verdict === 'UNGRADED')
               pillBg = 'bg-[#D97706] text-white shadow-[0_2px_8px_rgba(217,119,6,0.22)]';
 
@@ -248,14 +248,14 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                       ? 'border-emerald-200'
                       : q.verdict === 'WRONG'
                       ? 'border-rose-200'
-                      : ''
+                      : 'border-orange-100/80'
                   }`}
                 >
                   <CardContent className="p-5 sm:p-6">
                     {/* Header Strip with Verdict */}
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="w-8 h-8 rounded-xl bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs flex items-center justify-center tabular-nums">
+                        <span className="w-8 h-8 rounded-xl bg-[#FFF1E6] text-[#EA580C] border border-orange-100/80 font-bold text-xs flex items-center justify-center tabular-nums">
                           Q{q.q_index}
                         </span>
 
@@ -303,9 +303,9 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                         const text = options[key];
 
                         let optionStyle =
-                          'bg-[#FFFBF7] border-[#F3E6DC] text-[#57534E]';
+                          'bg-[#FFFBF7] border-orange-100/80 text-[#57534E]';
                         let keyBadgeStyle =
-                          'bg-white border border-[#F3E6DC] text-[#57534E]';
+                          'bg-white border border-orange-100/80 text-[#57534E]';
 
                         if (isCorrectAnswer) {
                           optionStyle =
@@ -350,7 +350,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
 
                     {/* Stored Explanation Block */}
                     {q.explanation && (
-                      <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF1E6] border border-[#FDBA74]/60 text-xs text-[#57534E] flex items-start gap-2.5">
+                      <div className="mt-4 p-3.5 rounded-2xl bg-[#FFF1E6] border border-orange-100/80 text-xs text-[#57534E] flex items-start gap-2.5">
                         <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold text-[#1C1917]">
@@ -363,7 +363,7 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
 
                     {/* AI Mistake Review Buttons on Wrong Answers */}
                     {q.verdict === 'WRONG' && (
-                      <div className="mt-4 pt-4 border-t border-[#F3E6DC] flex flex-wrap items-center gap-2.5 no-print">
+                      <div className="mt-4 pt-4 border-t border-orange-100/80 flex flex-wrap items-center gap-2.5 no-print">
                         <Button
                           type="button"
                           variant="secondary"
@@ -372,7 +372,6 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                           onClick={() => void handleExplainMistake(q)}
                           className="rounded-full gap-1.5"
                         >
-                          <Lightbulb className="w-3.5 h-3.5" />
                           💡 Explain My Mistake
                         </Button>
 
@@ -384,7 +383,6 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                           onClick={() => void handlePracticeVariant(q)}
                           className="rounded-full gap-1.5"
                         >
-                          <RefreshCw className="w-3.5 h-3.5 text-[#FF6B00]" />
                           🔄 Practice Similar Variant
                         </Button>
                       </div>
@@ -396,105 +394,144 @@ export const QuestionReview: React.FC<QuestionReviewProps> = ({
                       </div>
                     )}
 
-                    {/* Inline ExamLoom AI Mistake Breakdown */}
-                    {aiExplain && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={panelSpring}
-                        className="mt-4 p-4 rounded-2xl bg-linear-to-r from-[#FFF1E6] to-[#FFFBF7] border border-[#FDBA74]/80 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
-                            <Sparkles className="w-3.5 h-3.5" />
-                            ExamLoom AI Mistake Breakdown
-                          </span>
-                          {aiExplain.correct_option && (
-                            <Badge variant="success">
-                              Verified Key: {aiExplain.correct_option}
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-xs sm:text-sm text-[#1C1917] leading-relaxed">
-                          {aiExplain.explanation}
-                        </p>
-                      </motion.div>
-                    )}
-
-                    {/* Inline Interactive Practice Variant Card */}
-                    {aiVariant && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={panelSpring}
-                        className="mt-4 p-4 sm:p-5 rounded-2xl bg-white border-2 border-[#FDBA74] shadow-[0_8px_24px_rgba(249,115,22,0.10)] space-y-3"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
-                            <RefreshCw className="w-3.5 h-3.5" />
-                            Practice Similar Variant
-                          </span>
-                          {aiVariant.difficulty && (
-                            <Badge variant="info" className="capitalize">
-                              {aiVariant.difficulty}
-                            </Badge>
-                          )}
-                        </div>
-
-                        <p className="text-sm font-semibold text-[#1C1917] leading-relaxed">
-                          {aiVariant.prompt_text}
-                        </p>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {(['A', 'B', 'C', 'D'] as const)
-                            .filter((k) => k in (aiVariant.options || {}))
-                            .map((optKey) => {
-                              const picked = variantChoice === optKey;
-                              const isVariantCorrect =
-                                aiVariant.correct_option?.toUpperCase() === optKey;
-                              const revealed = Boolean(variantChoice);
-
-                              let cls =
-                                'bg-[#FFFBF7] border-[#F3E6DC] text-[#1C1917] hover:border-[#FDBA74]';
-                              if (revealed && isVariantCorrect) {
-                                cls =
-                                  'bg-[#DCFCE7] border-[#16A34A] text-[#14532D] font-semibold';
-                              } else if (revealed && picked && !isVariantCorrect) {
-                                cls =
-                                  'bg-[#FFE4E6] border-[#E11D48] text-[#881337] font-semibold';
-                              }
-
-                              return (
-                                <button
-                                  key={optKey}
-                                  type="button"
-                                  onClick={() =>
-                                    setVariantAnswers((prev) => ({
-                                      ...prev,
-                                      [q.question_id]: optKey,
-                                    }))
-                                  }
-                                  className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-all cursor-pointer ${cls}`}
-                                >
-                                  <span className="w-6 h-6 rounded-lg bg-white border border-[#F3E6DC] font-bold text-xs flex items-center justify-center shrink-0">
-                                    {optKey}
-                                  </span>
-                                  <span className="flex-1 break-words">
-                                    {aiVariant.options[optKey]}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                        </div>
-
-                        {variantChoice && aiVariant.explanation && (
-                          <div className="p-3 rounded-xl bg-[#FFF1E6]/80 border border-[#F3E6DC] text-xs text-[#57534E] flex items-start gap-2">
-                            <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
-                            <span>{aiVariant.explanation}</span>
+                    {/* Smooth Height/Opacity Reveal for ExamLoom AI Mistake Breakdown */}
+                    <AnimatePresence>
+                      {aiExplain && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, y: 6 }}
+                          animate={{ opacity: 1, height: 'auto', y: 0 }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={panelSpring}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 p-4 rounded-2xl bg-linear-to-r from-[#FFF1E6] to-[#FFFBF7] border border-orange-200/80 space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
+                                <Sparkles className="w-3.5 h-3.5" />
+                                ExamLoom AI Mistake Breakdown
+                              </span>
+                              {aiExplain.correct_option && (
+                                <Badge variant="success">
+                                  Verified Key: {aiExplain.correct_option}
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-xs sm:text-sm text-[#1C1917] leading-relaxed">
+                              {aiExplain.explanation}
+                            </p>
                           </div>
-                        )}
-                      </motion.div>
-                    )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Smooth Height/Opacity Reveal for Practice Similar Variant */}
+                    <AnimatePresence>
+                      {aiVariant && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0, y: 8 }}
+                          animate={{ opacity: 1, height: 'auto', y: 0 }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={panelSpring}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-white border-2 border-[#FDBA74] shadow-[0_8px_24px_rgba(249,115,22,0.10)] space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#EA580C]">
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                Practice Similar Variant
+                              </span>
+                              {aiVariant.difficulty && (
+                                <Badge variant="info" className="capitalize">
+                                  {aiVariant.difficulty}
+                                </Badge>
+                              )}
+                            </div>
+
+                            <p className="text-sm font-semibold text-[#1C1917] leading-relaxed">
+                              {aiVariant.prompt_text}
+                            </p>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {(['A', 'B', 'C', 'D'] as const)
+                                .filter((k) => k in (aiVariant.options || {}))
+                                .map((optKey) => {
+                                  const picked = variantChoice === optKey;
+                                  const isVariantCorrect =
+                                    aiVariant.correct_option?.toUpperCase() === optKey;
+                                  const revealed = Boolean(variantChoice);
+
+                                  let cls =
+                                    'bg-[#FFFBF7] border-orange-100/80 text-[#1C1917] hover:border-[#FDBA74]';
+                                  if (revealed && isVariantCorrect) {
+                                    cls =
+                                      'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold ring-1 ring-emerald-300';
+                                  } else if (revealed && picked && !isVariantCorrect) {
+                                    cls =
+                                      'bg-rose-50 border-rose-500 text-rose-900 font-semibold ring-1 ring-rose-300';
+                                  }
+
+                                  return (
+                                    <motion.button
+                                      key={optKey}
+                                      type="button"
+                                      whileTap={!revealed ? { scale: 0.985 } : undefined}
+                                      animate={
+                                        revealed && (picked || isVariantCorrect)
+                                          ? { scale: [1, 1.015, 1] }
+                                          : undefined
+                                      }
+                                      transition={tapSpring}
+                                      onClick={() =>
+                                        setVariantAnswers((prev) => ({
+                                          ...prev,
+                                          [q.question_id]: optKey,
+                                        }))
+                                      }
+                                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-left text-xs sm:text-sm transition-colors cursor-pointer ${cls}`}
+                                    >
+                                      <span
+                                        className={`w-6 h-6 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 ${
+                                          revealed && isVariantCorrect
+                                            ? 'bg-emerald-600 text-white'
+                                            : revealed && picked
+                                            ? 'bg-rose-600 text-white'
+                                            : 'bg-white border border-orange-100/80 text-[#57534E]'
+                                        }`}
+                                      >
+                                        {revealed && isVariantCorrect ? (
+                                          <Check className="w-3.5 h-3.5" />
+                                        ) : revealed && picked ? (
+                                          <X className="w-3.5 h-3.5" />
+                                        ) : (
+                                          optKey
+                                        )}
+                                      </span>
+                                      <span className="flex-1 break-words">
+                                        {aiVariant.options[optKey]}
+                                      </span>
+                                    </motion.button>
+                                  );
+                                })}
+                            </div>
+
+                            <AnimatePresence>
+                              {variantChoice && aiVariant.explanation && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: 4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0 }}
+                                  transition={panelSpring}
+                                  className="p-3 rounded-xl bg-[#FFF1E6]/80 border border-orange-100/80 text-xs text-[#57534E] flex items-start gap-2"
+                                >
+                                  <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-0.5" />
+                                  <span>{aiVariant.explanation}</span>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </CardContent>
                 </Card>
               </motion.div>

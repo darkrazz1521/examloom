@@ -54,7 +54,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <motion.button
         ref={ref}
         disabled={isDisabled}
-        whileHover={!isDisabled ? { y: -1 } : undefined}
+        whileHover={!isDisabled ? { y: -1.5 } : undefined}
         whileTap={!isDisabled ? { scale: 0.98 } : undefined}
         transition={tapSpring}
         className={twMerge(

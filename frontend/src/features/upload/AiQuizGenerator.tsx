@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,6 +25,43 @@ import type { DifficultyLevel, GeneratedQuestion } from '../../types/exam.types'
 const DIFFICULTIES: DifficultyLevel[] = ['easy', 'medium', 'hard', 'mixed'];
 const COUNTS = [3, 5, 10, 15];
 
+const GENERATION_STAGES = [
+  'Gathering topic context...',
+  'ExamLoom-1.5B crafting questions...',
+  'Verifying keys & shuffling options...',
+];
+
+const aiCardContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.07,
+      delayChildren: 0.03,
+    },
+  },
+};
+
+const aiCardItemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring' as const, stiffness: 340, damping: 30 },
+  },
+};
+
+const getDifficultyBadgeClass = (diff?: string | null) => {
+  const d = (diff || '').toLowerCase();
+  if (d === 'easy') {
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+  }
+  if (d === 'hard') {
+    return 'bg-rose-50 text-rose-700 border-rose-200';
+  }
+  return 'bg-amber-50 text-[#EA580C] border-amber-200';
+};
+
 export const AiQuizGenerator: React.FC = () => {
   const navigate = useNavigate();
 
@@ -35,12 +72,36 @@ export const AiQuizGenerator: React.FC = () => {
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('medium');
 
   const [isGenerating, setIsGenerating] = useState(false);
+  const [stageIdx, setStageIdx] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState(0);
+
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [quizTitle, setQuizTitle] = useState('');
   const [generatedQuestions, setGeneratedQuestions] = useState<GeneratedQuestion[]>([]);
   const [latencySec, setLatencySec] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isGenerating) {
+      setStageIdx(0);
+      setElapsedSec(0);
+      return;
+    }
+
+    const secTimer = setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+
+    const stageTimer = setInterval(() => {
+      setStageIdx((prev) => (prev + 1) % GENERATION_STAGES.length);
+    }, 2600);
+
+    return () => {
+      clearInterval(secTimer);
+      clearInterval(stageTimer);
+    };
+  }, [isGenerating]);
 
   const onDrop = useCallback((acceptedFiles: File[], rejections: any[]) => {
     setError(null);
@@ -166,7 +227,7 @@ export const AiQuizGenerator: React.FC = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
-      <Card className="rounded-3xl">
+      <Card className="rounded-3xl border-orange-100/80">
         <CardContent className="p-5 sm:p-8">
           <form onSubmit={handleGenerate} className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -192,7 +253,7 @@ export const AiQuizGenerator: React.FC = () => {
               className={`rounded-2xl border-2 p-5 text-center transition-all cursor-pointer ${
                 isDragActive
                   ? 'border-solid border-[#FF6B00] bg-[#FFF1E6]'
-                  : 'border-dashed border-[#FDBA74] bg-[#FFFBF7] hover:border-[#FF6B00]'
+                  : 'border-dashed border-orange-200 bg-[#FFFBF7] hover:border-[#FF6B00]'
               } ${isGenerating ? 'opacity-60 pointer-events-none' : ''}`}
             >
               <input {...getInputProps()} />
@@ -248,10 +309,10 @@ export const AiQuizGenerator: React.FC = () => {
                 <input
                   id="ai-topic-input"
                   type="text"
-                  placeholder="e.g. Operating Systems Process Scheduling, Thermodynamics, Indian Polity"
+                  placeholder="e.g. Operating System Deadlocks, Thermodynamics, Indian Polity"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full px-4 min-h-11 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                  className="w-full px-4 min-h-11 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                 />
               </div>
 
@@ -268,7 +329,7 @@ export const AiQuizGenerator: React.FC = () => {
                   placeholder="Paste lecture notes or textbook excerpts here..."
                   value={studyText}
                   onChange={(e) => setStudyText(e.target.value)}
-                  className="w-full p-3.5 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                  className="w-full p-3.5 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                 />
               </div>
             </div>
@@ -280,7 +341,7 @@ export const AiQuizGenerator: React.FC = () => {
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B00]" />
                   Question Count (up to 15)
                 </label>
-                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#FFF1E6] border border-[#F3E6DC]">
+                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#FFF1E6] border border-orange-100/80">
                   {COUNTS.map((c) => {
                     const active = count === c;
                     return (
@@ -296,7 +357,7 @@ export const AiQuizGenerator: React.FC = () => {
                           <motion.span
                             layoutId="ai-count-pill"
                             transition={panelSpring}
-                            className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-xs -z-10"
+                            className="absolute inset-0 rounded-xl bg-white border border-orange-100/80 shadow-xs -z-10"
                           />
                         )}
                         {c} Qs
@@ -310,7 +371,7 @@ export const AiQuizGenerator: React.FC = () => {
                 <label className="block text-xs font-semibold text-[#1C1917] mb-2">
                   Difficulty Level
                 </label>
-                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#FFF1E6] border border-[#F3E6DC]">
+                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#FFF1E6] border border-orange-100/80">
                   {DIFFICULTIES.map((lvl) => {
                     const active = difficulty === lvl;
                     return (
@@ -326,7 +387,7 @@ export const AiQuizGenerator: React.FC = () => {
                           <motion.span
                             layoutId="ai-diff-pill"
                             transition={panelSpring}
-                            className="absolute inset-0 rounded-xl bg-white border border-[#F3E6DC] shadow-xs -z-10"
+                            className="absolute inset-0 rounded-xl bg-white border border-orange-100/80 shadow-xs -z-10"
                           />
                         )}
                         {lvl}
@@ -360,39 +421,104 @@ export const AiQuizGenerator: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Clean Loading State */}
+      {/* Multi-Stage Animated Progress Card */}
       <AnimatePresence>
         {isGenerating && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={panelSpring}
-            className="glass-panel rounded-3xl p-8 text-center space-y-3"
+            className="rounded-3xl bg-[#FFFBF7] border border-orange-100/80 p-6 sm:p-8 shadow-[0_14px_38px_rgba(249,115,22,0.12)] space-y-5"
           >
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF1E6] border border-[#FDBA74]/70 flex items-center justify-center text-[#FF6B00]">
-              <Loader2 className="w-7 h-7 animate-spin" />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-linear-to-br from-[#FF7A18] to-[#F95A00] text-white flex items-center justify-center shadow-[0_6px_18px_rgba(249,115,22,0.28)] shrink-0">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                </div>
+                <div>
+                  <AnimatePresence mode="wait">
+                    <motion.h3
+                      key={stageIdx}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2 }}
+                      className="text-sm sm:text-base font-bold text-[#1C1917]"
+                    >
+                      {GENERATION_STAGES[stageIdx]}
+                    </motion.h3>
+                  </AnimatePresence>
+                  <p className="text-xs text-[#78716C]">
+                    Preparing {count} {difficulty} MCQs with verified answer keys
+                  </p>
+                </div>
+              </div>
+
+              <span className="px-3 py-1 rounded-full bg-white border border-orange-100/80 text-xs font-mono font-bold text-[#EA580C] tabular-nums shadow-xs">
+                {elapsedSec}s elapsed
+              </span>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-[#1C1917]">
-              ExamLoom AI is crafting your questions...
-            </h3>
-            <p className="text-xs sm:text-sm text-[#57534E] max-w-md mx-auto">
-              Generating {count} {difficulty} MCQs with verified answer keys and explanations.
-              First inference after idle may take a few seconds while the GPU container warms up.
-            </p>
+
+            {/* Stage Indicator Steps */}
+            <div className="grid grid-cols-3 gap-2">
+              {GENERATION_STAGES.map((label, idx) => {
+                const isActive = idx === stageIdx;
+                const isPast = idx < stageIdx;
+                return (
+                  <div
+                    key={label}
+                    className={`h-1.5 rounded-full transition-colors ${
+                      isActive || isPast ? 'bg-[#FF6B00]' : 'bg-orange-100'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Subtle Sunset-Orange Shimmer Skeleton Lines */}
+            <div className="space-y-3 pt-1">
+              {[0, 1].map((cardIdx) => (
+                <div
+                  key={cardIdx}
+                  className="p-4 rounded-2xl bg-white border border-orange-100/80 space-y-2.5"
+                >
+                  <motion.div
+                    animate={{ opacity: [0.45, 0.9, 0.45] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: cardIdx * 0.2 }}
+                    className="h-3.5 w-3/4 rounded-full bg-linear-to-r from-[#FFF1E6] via-orange-200/70 to-[#FFF1E6]"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <motion.div
+                      animate={{ opacity: [0.45, 0.85, 0.45] }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: 0.15 }}
+                      className="h-8 rounded-xl bg-[#FFF1E6]/80"
+                    />
+                    <motion.div
+                      animate={{ opacity: [0.45, 0.85, 0.45] }}
+                      transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+                      className="h-8 rounded-xl bg-[#FFF1E6]/80"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Generated MCQs Review & Edit Section */}
+      {/* Generated MCQs Review & Edit Section with Staggered Spring Entrances */}
       {!isGenerating && generatedQuestions.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={panelSpring}
+          variants={aiCardContainerVariants}
+          initial="hidden"
+          animate="visible"
           className="space-y-4"
         >
-          <div className="glass-panel p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <motion.div
+            variants={aiCardItemVariants}
+            className="glass-panel p-5 rounded-2xl border-orange-100/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
             <div className="flex-1 min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="success" className="gap-1">
@@ -410,7 +536,7 @@ export const AiQuizGenerator: React.FC = () => {
                 value={quizTitle}
                 onChange={(e) => setQuizTitle(e.target.value)}
                 placeholder="Quiz Title"
-                className="w-full px-3 py-1.5 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm sm:text-base font-bold text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
+                className="w-full px-3 py-1.5 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm sm:text-base font-bold text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
               />
             </div>
 
@@ -435,107 +561,113 @@ export const AiQuizGenerator: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
-          </div>
+          </motion.div>
 
           {generatedQuestions.map((q, qIdx) => {
             const optionKeys = ['A', 'B', 'C', 'D'].filter(
               (k) => k in (q.options_json || {})
             );
             return (
-              <Card key={qIdx} className="rounded-2xl">
-                <CardContent className="p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="w-7 h-7 rounded-lg bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs flex items-center justify-center">
-                        Q{qIdx + 1}
-                      </span>
-                      {q.difficulty && (
-                        <Badge variant="outline" className="capitalize">
-                          {q.difficulty}
-                        </Badge>
-                      )}
-                      {q.correct_option && (
-                        <Badge variant="success">Key: {q.correct_option}</Badge>
-                      )}
+              <motion.div key={qIdx} variants={aiCardItemVariants}>
+                <Card className="rounded-2xl border-orange-100/80">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="w-7 h-7 rounded-lg bg-[#FFF1E6] text-[#EA580C] border border-[#FDBA74]/60 font-bold text-xs flex items-center justify-center">
+                          Q{qIdx + 1}
+                        </span>
+                        {q.difficulty && (
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border ${getDifficultyBadgeClass(
+                              q.difficulty
+                            )}`}
+                          >
+                            {q.difficulty}
+                          </span>
+                        )}
+                        {q.correct_option && (
+                          <Badge variant="success">Key: {q.correct_option}</Badge>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeQuestion(qIdx)}
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-[#78716C] hover:text-[#E11D48] hover:bg-[#FFE4E6] cursor-pointer"
+                        aria-label="Remove question"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => removeQuestion(qIdx)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-[#78716C] hover:text-[#E11D48] hover:bg-[#FFE4E6] cursor-pointer"
-                      aria-label="Remove question"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <textarea
-                    rows={2}
-                    value={q.prompt_text}
-                    onChange={(e) =>
-                      updateQuestionField(qIdx, { prompt_text: e.target.value })
-                    }
-                    className="w-full p-3 rounded-xl border border-[#F3E6DC] bg-[#FFFBF7] text-sm font-medium text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
-                  />
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {optionKeys.map((optKey) => {
-                      const isCorrect = q.correct_option?.toUpperCase() === optKey;
-                      return (
-                        <div
-                          key={optKey}
-                          className={`flex items-center gap-2.5 p-2 rounded-xl border ${
-                            isCorrect
-                              ? 'bg-[#DCFCE7]/75 border-[#16A34A]'
-                              : 'bg-[#FFFBF7] border-[#F3E6DC]'
-                          }`}
-                        >
-                          <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.92 }}
-                            transition={tapSpring}
-                            onClick={() =>
-                              updateQuestionField(qIdx, {
-                                correct_option: optKey,
-                                key_source: 'ai',
-                              })
-                            }
-                            className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer ${
-                              isCorrect
-                                ? 'bg-[#16A34A] text-white'
-                                : 'bg-white border border-[#F3E6DC] text-[#57534E] hover:border-[#FDBA74]'
-                            }`}
-                            title="Mark as correct option"
-                          >
-                            {optKey}
-                          </motion.button>
-                          <input
-                            type="text"
-                            value={q.options_json[optKey] || ''}
-                            onChange={(e) =>
-                              updateOptionField(qIdx, optKey, e.target.value)
-                            }
-                            className="flex-1 bg-transparent text-xs sm:text-sm text-[#1C1917] focus:outline-none"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-start gap-2 bg-[#FFF1E6]/70 border border-[#F3E6DC] rounded-xl p-2.5">
-                    <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-1" />
-                    <input
-                      type="text"
-                      value={q.explanation || ''}
+                    <textarea
+                      rows={2}
+                      value={q.prompt_text}
                       onChange={(e) =>
-                        updateQuestionField(qIdx, { explanation: e.target.value })
+                        updateQuestionField(qIdx, { prompt_text: e.target.value })
                       }
-                      placeholder="Explanation (optional)"
-                      className="flex-1 bg-transparent text-xs text-[#57534E] focus:outline-none"
+                      className="w-full p-3 rounded-xl border border-orange-100/80 bg-[#FFFBF7] text-sm font-medium text-[#1C1917] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FDBA74]"
                     />
-                  </div>
-                </CardContent>
-              </Card>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {optionKeys.map((optKey) => {
+                        const isCorrect = q.correct_option?.toUpperCase() === optKey;
+                        return (
+                          <div
+                            key={optKey}
+                            className={`flex items-center gap-2.5 p-2 rounded-xl border ${
+                              isCorrect
+                                ? 'bg-[#DCFCE7]/75 border-[#16A34A]'
+                                : 'bg-[#FFFBF7] border-orange-100/80'
+                            }`}
+                          >
+                            <motion.button
+                              type="button"
+                              whileTap={{ scale: 0.92 }}
+                              transition={tapSpring}
+                              onClick={() =>
+                                updateQuestionField(qIdx, {
+                                  correct_option: optKey,
+                                  key_source: 'ai',
+                                })
+                              }
+                              className={`w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 cursor-pointer ${
+                                isCorrect
+                                  ? 'bg-[#16A34A] text-white'
+                                  : 'bg-white border border-orange-100/80 text-[#57534E] hover:border-[#FDBA74]'
+                              }`}
+                              title="Mark as correct option"
+                            >
+                              {optKey}
+                            </motion.button>
+                            <input
+                              type="text"
+                              value={q.options_json[optKey] || ''}
+                              onChange={(e) =>
+                                updateOptionField(qIdx, optKey, e.target.value)
+                              }
+                              className="flex-1 bg-transparent text-xs sm:text-sm text-[#1C1917] focus:outline-none"
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-start gap-2 bg-[#FFF1E6]/70 border border-orange-100/80 rounded-xl p-2.5">
+                      <Lightbulb className="w-4 h-4 text-[#FF6B00] shrink-0 mt-1" />
+                      <input
+                        type="text"
+                        value={q.explanation || ''}
+                        onChange={(e) =>
+                          updateQuestionField(qIdx, { explanation: e.target.value })
+                        }
+                        placeholder="Explanation (optional)"
+                        className="flex-1 bg-transparent text-xs text-[#57534E] focus:outline-none"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
             );
           })}
         </motion.div>
